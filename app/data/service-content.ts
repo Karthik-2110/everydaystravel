@@ -264,7 +264,7 @@ export const SERVICE_CONTENT: Record<string, ServiceContent> = {
       accordion: [
         {
           title: 'Conferences and exhibitions',
-          text:  'Delegates moved to ExCeL, Olympia or the QEII Centre on a schedule built around the doors opening rather than the diary. The return leg is booked at the same time, so nobody is left on the pavement at six.',
+          text:  'Everydays Travel arranges delegate shuttles for London conferences at ExCeL, Olympia and the QEII Centre. For a two-day conference at ExCeL, for example, send us your Canary Wharf hotel, registration time and passenger numbers for each morning. Give us the evening finish times separately so delegates staying for a reception can request a later return.',
         },
         {
           title: 'Staff shuttles',
@@ -303,7 +303,7 @@ export const SERVICE_CONTENT: Record<string, ServiceContent> = {
         { src: CORPORATE_IMAGES[0], alt: 'An Everydays Travel coach on corporate work' },
         { src: S_CLASS_PHOTO,       alt: 'Mercedes-Benz S-Class, used for client and executive transfers' },
         { src: CORPORATE_IMAGES[1], alt: 'A 49-seater Mercedes Turismo, used for conference groups' },
-        { src: TURAS_35_PHOTO,      alt: 'The 35-seater Turas Midi, used for away days and smaller teams' },
+        { src: TURAS_35_PHOTO,      alt: 'The 35-seater Turas Midi coach, used for away days and smaller teams' },
       ],
     },
 
