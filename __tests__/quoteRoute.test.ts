@@ -2,7 +2,8 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 
 // One shared spy so each test can read back what was handed to Resend.
 const send = vi.hoisted(() =>
-  vi.fn(async (_payload: { subject: string; html: string }) => ({ error: null })),
+  vi.fn<(payload: { subject: string; html: string }) => Promise<{ error: { name: string } | null }>>()
+    .mockResolvedValue({ error: null }),
 )
 
 vi.mock('resend', () => ({
@@ -101,6 +102,83 @@ describe('POST /api/quote', () => {
     const { html } = send.mock.calls[0][0]
     expect(html).toContain('Ada &lt;b&gt;Lovelace&lt;/b&gt;')
     expect(html).not.toContain('<b>Lovelace</b>')
+  })
+
+  it('sends a branded one-way confirmation to the customer after notifying the team', async () => {
+    const res = await post({ ...VALID, passengers: '1', pickup: 'Heathrow <Terminal 5>' })
+    expect(res.status).toBe(200)
+    expect(send).toHaveBeenCalledTimes(2)
+    expect(send).toHaveBeenNthCalledWith(1, expect.objectContaining({
+      to: ['web@everydaystravel.co.uk', 'sales@everydaystravel.co.uk'],
+      replyTo: VALID.email,
+    }))
+    expect(send).toHaveBeenNthCalledWith(2, expect.objectContaining({
+      to: VALID.email,
+      replyTo: 'web@everydaystravel.co.uk',
+      subject: 'We’ve received your one-way quote request | Everydays Travel',
+    }))
+    const { html } = send.mock.calls[1][0]
+    expect(html).toContain('Hi Ada,')
+    expect(html).toContain('make your journey as comfortable and easy as possible')
+    expect(html).toContain('Heathrow &lt;Terminal 5&gt;')
+    expect(html).toContain('Thursday 1 October 2026 at 09:00')
+    expect(html).toContain('https://everydaystravel.co.uk/gallery')
+    expect(html).toContain('everydays-travel-logo.png" alt="Everydays Travel" height="52"')
+    expect(html).toContain('max-width:600px;border-radius:10px')
+    expect(html.match(/border-bottom:1\.5px solid #ffffff/g)).toHaveLength(3)
+    expect(html).not.toContain('Coming back')
+  })
+
+  it.each([
+    ['16:45', 'available for both parts of your journey', '16:45'],
+    ['', 'based on the details you’ve shared', 'To be confirmed'],
+  ])('selects the return email when the return time is %j', async (returnTime, message, displayedTime) => {
+    const res = await post({
+      ...VALID,
+      journeyType: 'return',
+      passengers: '2',
+      returnPickup: 'Hotel entrance',
+      returnDropoff: 'Airport departures',
+      returnDate: '2026-10-02',
+      returnTime,
+    })
+    expect(res.status).toBe(200)
+    const { subject, html } = send.mock.calls[1][0]
+    expect(subject).toContain('return quote request')
+    for (const value of [message, 'Getting there', 'Coming back', 'Hotel entrance', 'Airport departures', displayedTime, 'for you both']) {
+      expect(html).toContain(value)
+    }
+  })
+
+  it('uses a general greeting when no name is supplied and treats 60+ as a group', async () => {
+    const res = await post({ ...VALID, fullName: undefined, passengers: '60+' })
+    expect(res.status).toBe(200)
+    const { html } = send.mock.calls[1][0]
+    expect(html).toContain('Hello,')
+    expect(html).toContain('for you and your group')
+    expect(html).toContain('60+')
+  })
+
+  it('uses a general welcome when the passenger count is unavailable', async () => {
+    const res = await post({ ...VALID, passengers: undefined })
+    expect(res.status).toBe(200)
+    expect(send.mock.calls[1][0].html).toContain('We’d be delighted to help with your journey.')
+  })
+
+  it.each([false, true])('keeps the request accepted if the confirmation fails (throws: %s)', async (throws) => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {})
+    try {
+      send.mockResolvedValueOnce({ error: null })
+      if (throws) send.mockRejectedValueOnce(new Error('Network error'))
+      else send.mockResolvedValueOnce({ error: { name: 'rate_limit_exceeded' } })
+      const res = await post(VALID)
+      expect(res.status).toBe(200)
+      expect(await res.json()).toEqual({ success: true })
+      expect(send).toHaveBeenCalledTimes(2)
+      expect(log).toHaveBeenCalledWith('Quote confirmation email failed:', expect.any(String))
+    } finally {
+      log.mockRestore()
+    }
   })
 })
 
