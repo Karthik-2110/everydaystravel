@@ -1,10 +1,12 @@
 import { verifyHuman } from '../../lib/turnstile'
 import { NextResponse } from 'next/server'
 import { Resend } from 'resend'
+import { escapeHtml as esc, quoteConfirmation, QUOTE_REPLY_TO } from './confirmation'
 import { CHAUFFEUR_CARS, LUXURY_MINIBUSES, EXECUTIVE_COACHES } from '@/app/components/VehicleList'
 import { validateEmail, validatePhone, validateFullName } from '@/app/lib/validation'
 
 const resend = new Resend(process.env.RESEND_API_KEY)
+const FROM_EMAIL = 'Everydays Travel <noreply@email.everydaystravel.co.uk>'
 
 const TO_EMAILS = ['web@everydaystravel.co.uk', 'sales@everydaystravel.co.uk']
 
@@ -26,19 +28,6 @@ const EXTRA_FIELDS: [key: string, label: string][] = [
   ['specialRequests', 'Special requests'],
   ['notes',           'Additional notes'],
 ]
-
-/**
- * Everything below is interpolated into an HTML email, so anything a stranger
- * typed gets escaped first — otherwise a `<` in a name or a note reaches our
- * inbox as markup.
- */
-function esc(value: unknown): string {
-  return String(value ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-}
 
 function row(label: string, value: string): string {
   return `
@@ -68,7 +57,8 @@ export async function POST(request: Request) {
     const problem = validateFullName(String(fullName))
     if (problem) fields.fullName = problem
   }
-  const emailProblem = validateEmail(String(email ?? ''))
+  const customerEmail = typeof email === 'string' ? email.trim() : ''
+  const emailProblem = validateEmail(customerEmail)
   if (emailProblem) fields.email = emailProblem
   const phoneProblem = validatePhone(String(phone ?? ''))
   if (phoneProblem) fields.phone = phoneProblem
@@ -171,9 +161,9 @@ export async function POST(request: Request) {
   `
 
   const { error } = await resend.emails.send({
-    from: 'Everydays Travel <noreply@email.everydaystravel.co.uk>',
+    from: FROM_EMAIL,
     to: TO_EMAILS,
-    replyTo: email,
+    replyTo: customerEmail,
     subject,
     html,
   })
@@ -181,6 +171,22 @@ export async function POST(request: Request) {
   if (error) {
     console.error('Resend error:', error)
     return NextResponse.json({ error: 'Failed to send email' }, { status: 500 })
+  }
+
+  // The team already has the request. A confirmation failure must not ask the
+  // customer to resubmit it and create a duplicate in the sales inbox.
+  try {
+    const confirmation = await resend.emails.send({
+      from: FROM_EMAIL,
+      to: customerEmail,
+      replyTo: QUOTE_REPLY_TO,
+      ...quoteConfirmation(body),
+    })
+    if (confirmation.error) {
+      console.error('Quote confirmation email failed:', confirmation.error.name)
+    }
+  } catch (error) {
+    console.error('Quote confirmation email failed:', error instanceof Error ? error.name : 'Unknown error')
   }
 
   return NextResponse.json({ success: true })

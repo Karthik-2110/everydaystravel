@@ -34,7 +34,7 @@ describe.each([['quote', quote, 'quote'], ['contact', contact, 'contact']] as co
     const verify = vi.fn(async () => Response.json({ success: true, action, hostname: 'everydaystravel.co.uk' }))
     vi.stubGlobal('fetch', verify)
     expect((await post(request({ ...payload, turnstileToken: 'token' }))).status).toBe(200)
-    expect(send).toHaveBeenCalledTimes(1)
+    expect(send).toHaveBeenCalledTimes(action === 'quote' ? 2 : 1)
     expect(send).toHaveBeenCalledWith(expect.objectContaining({
       to: ['web@everydaystravel.co.uk', 'sales@everydaystravel.co.uk'],
       replyTo: payload.email,
