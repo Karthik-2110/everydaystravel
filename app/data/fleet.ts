@@ -1,3 +1,5 @@
+import { COACH_PHOTO, MINIBUS_PHOTO, MPV_PHOTO, TOURISMO_PHOTO, TURAS_PHOTO, VEHICLE_PLACEHOLDER, fleetMediaUrl } from '../lib/fleet-media'
+
 // The fleet — the single source of truth for vehicles across the site.
 //
 // Everything that needs to know what we operate reads from here: the fleet
@@ -7,9 +9,8 @@
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
-/** A gallery clip. Cloudinary holds the master; `src` is the web-safe encode. */
 export interface VehicleVideo {
-  src:    string  // transcoded mp4 — the stored .mov masters are HEVC, which Chrome will not play
+  src:    string
   poster: string  // first frame, shown before playback and as the thumbnail
 }
 
@@ -27,128 +28,61 @@ export interface Vehicle {
   idealFor:    string[]
 }
 
-// ── Placeholder ───────────────────────────────────────────────────────────────
+const photos = (folder: string, files: string[]) =>
+  files.map(file => fleetMediaUrl(`${folder}/${file}`))
 
-/** Stand-in for vehicles we have not photographed yet. */
-export const PH = 'https://res.cloudinary.com/dckyndryf/image/upload/f_auto,q_auto,w_900,c_limit/IMG_0938_fhylhh'
-
-// ── Real vehicle photos ───────────────────────────────────────────────────────
-
-const cdn = (path: string) =>
-  `https://res.cloudinary.com/dp4cbs8c2/image/upload/f_auto,q_auto,w_1600,c_limit/${path}`
-
-// `path` here omits the extension: Cloudinary transcodes the uploaded master to
-// whatever we ask for, and the poster is just frame zero of the same asset.
-const clip = (path: string): VehicleVideo => ({
-  src:    `https://res.cloudinary.com/dp4cbs8c2/video/upload/f_auto:video,q_auto,w_1600/${path}.mp4`,
-  poster: `https://res.cloudinary.com/dp4cbs8c2/video/upload/so_0,f_auto,q_auto,w_1600,c_limit/${path}.jpg`,
-})
-
-const S_CLASS_IMAGES = [
-  cdn('v1783787266/837f9f74-eb75-4beb-9553-2424ced64ace_rhx7vy.jpg'),
-  cdn('v1783787261/6d2f6a06-f8a1-4dfd-a346-d2bdf3b6b048_ouhnoc.jpg'),
-  cdn('v1783787257/63c156f9-9bb3-4f2e-9167-24a4ad993660_dk6xmg.jpg'),
-  cdn('v1783787248/31a87e08-d69e-4473-b50c-94832025b0a7_cekc7t.jpg'),
-  cdn('v1783787240/19ed3b38-0619-41ed-8fe7-d098ba14b037_rbhzvy.jpg'),
-  cdn('v1794434662/IMG_0414_kot44n.heic'),
-  cdn('v1794434647/IMG_0410_geilg2.heic'),
-  cdn('v1794434642/IMG_0413_o1qjvl.heic'),
-]
-
-// The exterior three-quarter leads, then the 2026 cabin shoot. Exported
-// because `vehicle-content.ts` draws its band photos from the same strip.
 export const V_CLASS_IMAGES = [
-  cdn('v1783785281/0fd86aa5-d02a-4357-aa60-b4b79cb2c2ba_oitvek.jpg'),
-  cdn('v1791729156/IMG_8760_yudvs3.jpg'),
-  cdn('v1791729153/IMG_8759_zdvdhq.jpg'),
-  cdn('v1791729147/IMG_8783_bidfph.jpg'),
-  cdn('v1791729149/IMG_8782_mk7qco.jpg'),
+  MPV_PHOTO,
+  ...photos('7-seater-mpv-v-class', [
+    'IMG_8760.JPG', 'IMG_8761.JPG', 'IMG_8781.JPG', 'IMG_8972.JPG',
+    'IMG_8976.JPG', 'IMG_8983.JPG', 'IMG_8984.JPG', 'IMG_8986.JPG',
+  ]),
 ]
 
-/**
- * The walkaround, in the order it plays: around the outside, up to the front,
- * then inside. The gallery runs these three as a sequence before anybody
- * touches a thumbnail, so the order is the edit.
- */
-export const V_CLASS_VIDEOS = [
-  clip('v1791730474/IMG_8750_pobgt3'),
-  clip('v1791729132/IMG_8749_bcpa4n'),
-  clip('v1791729138/IMG_8763_ku4yvi'),
-]
+export const V_CLASS_VIDEO: VehicleVideo = {
+  src: fleetMediaUrl('7-seater-mpv-v-class/IMG_8982.MOV'),
+  poster: MPV_PHOTO,
+}
 
+// The first upload put the standard 16-seater shoot under the 19-seater prefix
+// and the VIP shoot under the 16-seater prefix.
 const MINIBUS_16_IMAGES = [
-  cdn('v1787914445/copy_of_0daa364f-6672-42f0-b672-ed76c6cc323e_hszv3v.jpg'),
-  cdn('v1794433472/IMG_1936_dvt0rp.jpg'),
-  cdn('v1794433471/IMG_1933_zpnecd.jpg'),
-  cdn('v1794433467/IMG_8242_ejvasm.jpg'),
-  cdn('v1794433465/IMG_8231_comtlk.jpg'),
-  cdn('v1794433458/IMG_1931_ic5a95.jpg'),
-  cdn('v1794433456/IMG_8238_gpupo1.jpg'),
-  cdn('v1794433455/IMG_0854_pp7bdh.jpg'),
-  cdn('v1794433453/IMG_1952_cpqrmk.jpg'),
+  MINIBUS_PHOTO,
+  ...photos('19-seater-minibus', [
+    'IMG_5736.JPG', 'IMG_5739.JPG', 'IMG_5740.JPG', 'IMG_5745.JPG',
+    'IMG_5747.JPG', 'IMG_8232.JPG', 'IMG_8234.JPG',
+  ]),
 ]
 
-const MINIBUS_19_IMAGES = [
-  cdn('v1794434390/IMG_1314_tdq7xe.heic'),
-  cdn('v1794434387/IMG_0128_r5ghw6.jpg'),
-  cdn('v1794434347/IMG_2208_glifzl.jpg'),
-  cdn('v1794434326/IMG_2203_zexhcw.jpg'),
-  cdn('v1794434324/IMG_2202_za1nsy.jpg'),
-  cdn('v1794434323/IMG_4357_umyw99.heic'),
-]
+const VIP_MINIBUS_16_IMAGES = photos('16-seater-minibus', [
+  'IMG_0854.JPG', 'IMG_1931.JPG', 'IMG_8231.JPG', 'IMG_8242.JPG', 'IMG_9557.JPG', 'IMG_9562.JPG',
+])
 
 const TURAS_35_IMAGES = [
-  cdn('v1794433085/IMG_9652_s2qnwa.jpg'),
-  cdn('v1794433084/IMG_9655_ggjgyb.jpg'),
-  'https://res.cloudinary.com/dp4cbs8c2/image/upload/c_crop,g_north_west,h_2245,w_3024,y_289/f_auto,q_auto,w_1600,c_limit/IMG_1900_hhdy3c.jpg',
-  cdn('v1794433079/IMG_1902_ouhuad.jpg'),
-  cdn('v1794433078/IMG_1901_ttrmwo.jpg'),
-  cdn('v1794433072/4680ee7b-9a06-4dfa-92c8-ca46e922cec2_ohgxnm.jpg'),
-  cdn('v1783787253/4a4f730b-aa98-4ea5-a46d-643bac692fd0_yczk0s.jpg'),
+  TURAS_PHOTO,
+  ...photos('35-seater-turas-midi', [
+    'IMG_1898.JPG', 'IMG_1901.JPG', 'IMG_1902.JPG', 'IMG_9442.JPG',
+    'IMG_9453.JPG', 'IMG_9653.JPG', 'IMG_9654.JPG',
+  ]),
 ]
 
 const COACH_49_IMAGES = [
-  cdn('v1783783940/IMG_3023.JPG_y0gruj.jpg'),
-  cdn('v1783783910/IMG_8052_aixyc2.jpg'),
-  cdn('v1783783909/IMG_8109_hqk5fk.jpg'),
-  cdn('v1783783904/IMG_8018_mthmcm.jpg'),
-  cdn('v1794433384/IMG_4500_hpxriz.heic'),
-  cdn('v1794433386/IMG_4574_ynyzkj.heic'),
-  cdn('v1794433385/IMG_4567_cvckcq.heic'),
-  cdn('v1794433383/IMG_4609_qeioze.heic'),
+  TOURISMO_PHOTO,
+  ...photos('49-seater-mercedes-turismo', ['IMG_9830.JPG', 'IMG_9831.JPG', 'IMG_9832.jpg']),
 ]
 
 const COACH_53_IMAGES = [
-  cdn('v1794433221/IMG_5340_hr48au.heic'),
-  cdn('v1794433220/IMG_6459_bloehc.heic'),
-  cdn('v1794433229/IMG_4970_wup8nd.jpg'),
-  cdn('v1794433228/IMG_9253_wcgk7d.jpg'),
-  cdn('v1794433227/IMG_4868_mcuqdg.jpg'),
-  cdn('v1794433223/IMG_4987_eierrt.heic'),
-  cdn('v1794433222/IMG_4946_ye0wnd.jpg'),
-  cdn('v1794433217/IMG_4984_nuzsod.heic'),
-  cdn('v1783784005/C0348T01_qztkqo.jpg'),
-  cdn('v1783784004/C0345T01_e5jzje.jpg'),
+  COACH_PHOTO,
+  ...photos('53-seater-coach', [
+    'IMG_3114.JPG', 'IMG_3116.JPG', 'IMG_3121.JPG', 'IMG_3124.JPG', 'IMG_3134.JPG',
+    'IMG_3139.JPG', 'IMG_8519.JPG', 'IMG_8521.JPG', 'IMG_8527.JPG', 'IMG_2429.JPG',
+    '28a021201fda01fe390eb118a9d58679.JPG', '71f1ccef9e8f91ef1cf9f966a3b3de9a.JPG',
+  ]),
 ]
 
-const COACH_55_IMAGES = [
-  cdn('v1783787281/IMG_0469_akacrg.heic'),
-  cdn('v1783787271/IMG_0338_zs5i46.jpg'),
-  cdn('v1794433325/IMG_7862_n12otl.jpg'),
-  cdn('v1794433322/IMG_0962_l5coym.jpg'),
-  cdn('v1794433320/IMG_5431_lx5uze.jpg'),
-  cdn('v1794433320/IMG_4909_ranr4l.jpg'),
-  cdn('v1794433318/IMG_4868_copy_msxefb.jpg'),
-  cdn('v1794433314/IMG_4933_dhngen.jpg'),
-  cdn('v1794433311/IMG_0963_vxgecf.jpg'),
-  cdn('v1794433302/IMG_3183_j8xj4p.jpg'),
-  cdn('v1794433302/IMG_4934_fxarjd.jpg'),
-  cdn('v1794433301/IMG_7868_qgbsnq.jpg'),
-  cdn('v1794433301/IMG_4866_slpt4e.jpg'),
-  cdn('v1794433294/IMG_7866_zbqlsh.jpg'),
-  cdn('v1794433292/IMG_5520_aww9rq.jpg'),
-  cdn('v1794433290/C5B2516E-F5E9-4094-88FA-06A0861802F0_oqfhqu.jpg'),
-]
+const COACH_55_IMAGES = photos('55-seater-neoplan-tourliner', [
+  'IMG_4128.JPG', 'IMG_5629.JPG', 'IMG_8439.JPG', 'IMG_8462.JPG',
+])
 
 // ── Data ──────────────────────────────────────────────────────────────────────
 
@@ -157,7 +91,7 @@ export const CHAUFFEUR_CARS: Vehicle[] = [
     slug:        'lamborghini-huracan',
     name:        'Lamborghini Huracán',
     badge:       'Supercar',
-    image:       PH,
+    image:       VEHICLE_PLACEHOLDER,
     seats:       '1–2 Passengers',
     luggage:     'Soft bags only',
     description: 'Make your wedding entrance in a chauffeur-driven Lamborghini. The Huracán’s low silhouette and distinctive V10 sound give guests something to turn towards before the photographs even begin.',
@@ -168,7 +102,7 @@ export const CHAUFFEUR_CARS: Vehicle[] = [
     slug:        'bmw-x7',
     name:        'BMW X7',
     badge:       'Luxury SUV',
-    image:       PH,
+    image:       VEHICLE_PLACEHOLDER,
     seats:       '1–6 Passengers',
     luggage:     '4 large + 2 medium cases',
     description: 'Bring the family and the suitcases in one chauffeur-driven SUV. The BMW X7 seats up to six, with heated leather seats for early airport runs and a panoramic roof for a London sightseeing day.',
@@ -179,9 +113,7 @@ export const CHAUFFEUR_CARS: Vehicle[] = [
     slug:        'mercedes-s-class',
     name:        'Mercedes-Benz S-Class Executive',
     badge:       'Executive',
-    image:       S_CLASS_IMAGES[0],
-    images:      S_CLASS_IMAGES,
-    videos:      [clip('v1794434674/IMG_0433_rnuuzh')],
+    image:       VEHICLE_PLACEHOLDER,
     seats:       '1–2 Passengers',
     luggage:     '2 large + 2 medium cases',
     description: 'Give a visiting client a quiet moment between the airport and their first meeting. The S-Class seats one or two passengers in reclining leather seats, with privacy glass for calls on the way.',
@@ -194,7 +126,6 @@ export const CHAUFFEUR_CARS: Vehicle[] = [
     badge:       'Executive MPV',
     image:       V_CLASS_IMAGES[0],
     images:      V_CLASS_IMAGES,
-    videos:      V_CLASS_VIDEOS,
     seats:       '1–6 Passengers',
     luggage:     '6 large + 4 small cases',
     description: 'Welcome up to six guests at the airport in one Mercedes V-Class. There’s space for six large cases, and each passenger gets a reclining leather seat and a USB charging point for the onward journey.',
@@ -211,7 +142,6 @@ export const LUXURY_MINIBUSES: Vehicle[] = [
     badge:       'MPV',
     image:       V_CLASS_IMAGES[0],
     images:      V_CLASS_IMAGES,
-    videos:      V_CLASS_VIDEOS,
     seats:       'Up to 7 Passengers',
     luggage:     '5 large + 4 small cases',
     description: 'Keep up to seven family members or friends together for a London day out. The V-Class has a low step for easy boarding and individual reclining seats so everyone can settle in between stops.',
@@ -234,8 +164,12 @@ export const LUXURY_MINIBUSES: Vehicle[] = [
     slug:        '16-seater-vip-sprinter',
     name:        '16-Seater VIP Minibus',
     badge:       'VIP',
-    image:       MINIBUS_16_IMAGES[0],
-    images:      MINIBUS_16_IMAGES,
+    image:       VIP_MINIBUS_16_IMAGES[0],
+    images:      VIP_MINIBUS_16_IMAGES,
+    videos:      [{
+      src: fleetMediaUrl('16-seater-minibus/IMG_7898 4.MOV'),
+      poster: VIP_MINIBUS_16_IMAGES[0],
+    }],
     seats:       'Up to 16 Passengers',
     luggage:     '16 standard cases',
     description: 'Treat your guests to captain seats, privacy glass and mood lighting on the way to dinner or a celebration. Up to 16 can travel together, so the evening starts at pickup.',
@@ -246,8 +180,7 @@ export const LUXURY_MINIBUSES: Vehicle[] = [
     slug:        '19-seater-minibus',
     name:        '19-Seater Minibus',
     badge:       'Minibus',
-    image:       MINIBUS_19_IMAGES[0],
-    images:      MINIBUS_19_IMAGES,
+    image:       VEHICLE_PLACEHOLDER,
     seats:       'Up to 19 Passengers',
     luggage:     '19 standard cases',
     description: 'Bring up to 19 people and their cases on one airport run, or take your group sightseeing in London. Panoramic windows give passengers a view of the city, with USB charging on board.',
@@ -299,7 +232,6 @@ export const EXECUTIVE_COACHES: Vehicle[] = [
     badge:       'Coach',
     image:       COACH_55_IMAGES[0],
     images:      COACH_55_IMAGES,
-    videos:      [clip('v1794433348/IMG_7891_fudv1z')],
     seats:       'Up to 55 Passengers',
     luggage:     'Large underfloor hold',
     description: 'Collect up to 55 guests for a cruise departure or a large event in one go. The Tourliner’s easy-access luggage hold keeps cases out of the cabin, with climate control and an onboard WC for longer transfers.',

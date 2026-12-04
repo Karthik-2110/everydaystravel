@@ -40,7 +40,7 @@ export default function BusinessServicePage({ service }: { service: BusinessServ
               </div>
             </div>
             {index === 1 && <FleetFilm film={service.cabin} />}
-            {index === 3 && <div className="relative w-full aspect-[4/3] sm:aspect-[21/9]"><Image src={service.image} alt={service.imageAlt} fill unoptimized sizes="100vw" className="object-cover" /></div>}
+            {index === 3 && <div className="relative w-full aspect-[4/3] sm:aspect-[21/9]"><Image src={service.image} alt={service.imageAlt} fill sizes="100vw" className="object-cover" /></div>}
           </section>
         ))}
         <section className="site-container py-16 lg:py-24 border-t border-white/10">

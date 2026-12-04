@@ -1,10 +1,11 @@
+import { COACH_PHOTO, FOOTER_VIDEO } from '@/app/lib/fleet-media'
 import Image from 'next/image'
 import { Phone, Mail, Clock, MapPin, ArrowRight, ArrowUpRight } from 'lucide-react'
 import { WhatsAppIcon, InstagramIcon, FacebookIcon, LinkedInIcon, WHATSAPP_HREF, INSTAGRAM_HREF, FACEBOOK_HREF, LINKEDIN_HREF, SOCIAL_BRAND } from './icons/social'
 import SiteLink from './SiteLink'
 import CookieSettingsButton from './CookieSettingsButton'
+import BackgroundMedia from './BackgroundMedia'
 import { ADDRESS } from './contact/contact-details'
-import { videoVariants } from '../lib/cloudinary'
 
 // ── Data ─────────────────────────────────────────────────────────────────────
 
@@ -89,9 +90,6 @@ function SectionLabel({ children }: { children: React.ReactNode }) {
   )
 }
 
-const CTA_BACKGROUND =
-  'https://res.cloudinary.com/dp4cbs8c2/image/upload/f_auto,q_auto,w_2400,c_limit/v1783787285/IMG_0513_o5cs0k.heic'
-
 // ── Component ─────────────────────────────────────────────────────────────────
 
 export default function Footer() {
@@ -99,18 +97,7 @@ export default function Footer() {
     <footer>
       {/* ── Pre-footer CTA ── */}
       <div className="relative overflow-hidden">
-        <video
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="metadata"
-          poster={CTA_BACKGROUND}
-          aria-hidden
-          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
-        >
-          <source src={videoVariants('https://res.cloudinary.com/dp4cbs8c2/video/upload/v1792359596/IMG_7902_jxle1v.mov').mp4} type="video/mp4" />
-        </video>
+        <BackgroundMedia image={COACH_PHOTO} alt="" sizes="100vw" clips={[FOOTER_VIDEO]} />
         {/* Gradient overlay — kept light so the coaches read, leaning on the
             copy's own shadow rather than a scrim to hold contrast. */}
         <div className="absolute inset-0 bg-gradient-to-r from-[#04060E]/50 via-[#04060E]/10 to-[#04060E]/40" />

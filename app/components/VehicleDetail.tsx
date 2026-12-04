@@ -18,7 +18,7 @@ import VehicleImageGallery from './VehicleImageGallery'
 import type { Vehicle } from './VehicleList'
 import { serviceSchema } from '../lib/seo'
 
-const STARS_IMG = 'https://res.cloudinary.com/dckyndryf/image/upload/v1780237231/stars-5_w1ckxp.svg'
+const STARS_IMG = '/images/stars-5.svg'
 
 /** The score and its source are one fact, so they are set the same. */
 const RATING_TEXT = 'text-white text-[17px] font-semibold leading-none'
@@ -93,7 +93,6 @@ function ExploreCard({ vehicle, href, cta }: { vehicle: Vehicle; href: string; c
         src={vehicle.image}
         alt={vehicle.name}
         fill
-        unoptimized
         sizes="(max-width: 640px) 50vw, 33vw"
         className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]"
       />
@@ -243,7 +242,7 @@ export default function VehicleDetail({
               <div className="mb-8 grid gap-4 border-y border-[#EBBA6F]/30 py-5 sm:grid-cols-2">
                 <h2 className="flex items-center gap-3 text-xl font-semibold text-[#EBBA6F]">
                   <ShieldCheck aria-hidden className="size-6 shrink-0" />
-                  {category === 'executive-coaches' ? 'Your coach, guaranteed' : category === 'luxury-minibuses' ? 'Your minibus, guaranteed' : 'Your car, guaranteed'}
+                  Luxury travel, guaranteed
                 </h2>
                 <h2 className="flex items-center gap-3 text-xl font-semibold text-[#EBBA6F]">
                   <UserCheck aria-hidden className="size-6 shrink-0" />

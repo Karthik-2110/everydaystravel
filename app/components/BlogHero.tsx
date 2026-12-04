@@ -1,4 +1,5 @@
-export const BLOG_IMAGE = 'https://res.cloudinary.com/dp4cbs8c2/image/upload/f_auto,q_auto,w_1600,c_limit/v1783785511/IMG_6138_n9khty.jpg'
+import { MINIBUS_PHOTO } from '@/app/lib/fleet-media'
+export const BLOG_IMAGE = MINIBUS_PHOTO
 
 export default function BlogHero({ title, intro, category }: { title: string; intro: string; category: string }) {
   return (

@@ -1,4 +1,4 @@
-import Image from 'next/image'
+import BackgroundMedia from '../BackgroundMedia'
 import Link from 'next/link'
 import SectionHeading from './SectionHeading'
 import type { FleetBlock } from '../../data/service-content'
@@ -99,28 +99,13 @@ export default function ServiceFleet({ block }: { block: FleetBlock }) {
             to watch: muted is what lets it autoplay unprompted, and `image` is
             the poster underneath it either way. */}
         <div className="relative min-h-[260px] sm:min-h-[360px] lg:min-h-full order-first lg:order-last">
-          {block.video ? (
-            <video
-              src={block.video.src}
-              poster={block.image}
-              autoPlay
-              muted
-              loop
-              playsInline
-              preload="metadata"
-              aria-label={block.imageAlt}
-              className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
-            />
-          ) : (
-            <Image
-              src={block.image}
-              alt={block.imageAlt}
-              fill
-              unoptimized
-              sizes="(max-width: 1024px) 100vw, 50vw"
-              className="object-cover object-center"
-            />
-          )}
+          <BackgroundMedia
+            image={block.image}
+            alt={block.imageAlt}
+            sizes="(max-width: 1023px) 100vw, 50vw"
+            clips={block.video ? [block.video.src] : undefined}
+            videoLabel={block.imageAlt}
+          />
         </div>
 
       </div>

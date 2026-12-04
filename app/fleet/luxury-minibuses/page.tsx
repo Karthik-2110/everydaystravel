@@ -1,3 +1,4 @@
+import { MINIBUS_PHOTO } from '@/app/lib/fleet-media'
 import LandingContent from '../../components/LandingContent'
 import Navbar from '../../components/Navbar'
 import Hero from '../../components/Hero'
@@ -32,7 +33,7 @@ export default function LuxuryMinibusesPage() {
           { text: 'Hire in London', accent: true },
         ]}
         subtext="Minibus hire with a driver in London and Surrey, with 7, 16 and 19-seat options for airport transfers, weddings and private groups. Tell us your passenger numbers and luggage so we can recommend the right vehicle."
-        imageSrc="https://res.cloudinary.com/dp4cbs8c2/image/upload/f_auto,q_auto,w_2400,c_limit/v1783785511/IMG_6138_n9khty.jpg"
+        imageSrc={MINIBUS_PHOTO}
       />
       <StatBand stats={STATS} />
       <VehicleList

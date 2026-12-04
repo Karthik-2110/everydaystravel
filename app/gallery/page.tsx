@@ -1,7 +1,8 @@
 import GalleryGrid, { type GalleryItem } from '../components/GalleryGrid'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
-import { CHAUFFEUR_CARS, LUXURY_MINIBUSES, EXECUTIVE_COACHES, type Vehicle } from '../components/VehicleList'
+import { FLEET_CATEGORIES } from '../data/fleet'
+import { VEHICLE_PLACEHOLDER } from '../lib/fleet-media'
 import { SERVICES } from '../components/ServiceList'
 import { createPageMetadata } from '../lib/seo'
 
@@ -13,51 +14,38 @@ export const metadata = createPageMetadata({
 })
 
 // ── Gallery data ──────────────────────────────────────────────────────────────
-// Tiles are collected from the fleet & service data, so new photos added there
-// appear here automatically. Placeholder images are excluded.
-
-const HERO_SHOTS: GalleryItem[] = [
-  { kind: 'image', src: 'https://res.cloudinary.com/dp4cbs8c2/image/upload/f_auto,q_auto,w_2400,c_limit/v1783784686/DSC09063_xjmaio.jpg', label: 'Our Fleet', href: '/fleet' },
-  { kind: 'image', src: 'https://res.cloudinary.com/dp4cbs8c2/image/upload/f_auto,q_auto,w_2400,c_limit/v1783783988/DSC09031_yjmhzx.jpg', label: 'Our Fleet', href: '/fleet' },
-  { kind: 'image', src: 'https://res.cloudinary.com/dp4cbs8c2/image/upload/f_auto,q_auto,w_2400,c_limit/v1783785511/IMG_6138_n9khty.jpg', label: 'Our Fleet', href: '/fleet' },
-  { kind: 'image', src: 'https://res.cloudinary.com/dp4cbs8c2/image/upload/f_auto,q_auto,w_2400,c_limit/v1783784630/20260211_134438550_iOS_okfp39.jpg', label: 'Airport Transfers', href: '/services/airport-transfers' },
-]
+// The gallery uses available fleet and service media.
 
 function collectGallery(): GalleryItem[] {
-  const items: GalleryItem[] = []
-  const seen = new Set<string>()
+  const items = new Map<string, GalleryItem>()
 
-  const push = (src: string, label: string, href: string) => {
-    if (src.includes('dckyndryf')) return            // placeholder image
-    const key = src.split('/').pop() ?? src          // dedupe by filename across transforms
-    if (seen.has(key)) return
-    seen.add(key)
-    items.push({ kind: 'image', src, label, href })
+  const add = (item: GalleryItem) => {
+    if (item.src === VEHICLE_PLACEHOLDER) return
+    // Keep the first tile and include it in every fleet category that uses it.
+    const key = item.src
+    const existing = items.get(key)
+    if (!existing) {
+      items.set(key, item)
+    } else if (item.categories?.length) {
+      existing.categories = [...new Set([...(existing.categories ?? []), ...item.categories])]
+    }
   }
 
-  HERO_SHOTS.forEach(({ src, label, href }) => push(src, label, href))
-
-  const categories: [Vehicle[], string][] = [
-    [CHAUFFEUR_CARS,    'chauffeur-cars'],
-    [LUXURY_MINIBUSES,  'luxury-minibuses'],
-    [EXECUTIVE_COACHES, 'executive-coaches'],
-  ]
-  for (const [vehicles, category] of categories) {
-    for (const v of vehicles) {
-      for (const src of v.images ?? [v.image]) push(src, v.name, `/fleet/${category}/${v.slug}`)
-      for (const video of v.videos ?? []) {
-        if (seen.has(video.src)) continue
-        seen.add(video.src)
-        items.push({ kind: 'video', ...video, label: v.name, href: `/fleet/${category}/${v.slug}` })
-      }
+  for (const { slug, vehicles } of FLEET_CATEGORIES) {
+    for (const vehicle of vehicles) {
+      const details = { label: vehicle.name, href: `/fleet/${slug}/${vehicle.slug}`, categories: [slug] }
+      for (const src of vehicle.images ?? [vehicle.image]) add({ kind: 'image', src, ...details })
+      for (const video of vehicle.videos ?? []) add({ kind: 'video', ...video, ...details })
     }
   }
   for (const s of SERVICES) {
-    for (const src of s.images ?? [s.image]) push(src, s.name, `/services/${s.slug}`)
+    for (const src of s.images ?? [s.image]) add({ kind: 'image', src, label: s.name, href: `/services/${s.slug}` })
   }
 
-  return items
+  return [...items.values()]
 }
+
+const galleryCategories = FLEET_CATEGORIES.map(({ slug, label }) => ({ slug, label }))
 
 // ── Page ──────────────────────────────────────────────────────────────────────
 
@@ -71,7 +59,7 @@ export default function GalleryPage() {
       <main className="site-container site-header-clearance pb-20 lg:pb-24">
 
         {/* Header */}
-        <div className="flex flex-col items-center text-center mb-10 lg:mb-14">
+        <div className="mb-8 flex flex-col items-center text-center lg:mb-10">
           <p
             className="text-[#EBBA6F] text-[11px] font-semibold tracking-[0.2em] uppercase mb-4"
             style={{ fontFamily: 'var(--font-ui)' }}
@@ -92,7 +80,7 @@ export default function GalleryPage() {
           </p>
         </div>
 
-        <GalleryGrid items={items} />
+        <GalleryGrid items={items} categories={galleryCategories} />
 
       </main>
 

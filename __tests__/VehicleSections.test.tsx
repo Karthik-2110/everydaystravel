@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, fireEvent, act } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, it, expect, vi } from 'vitest'
 import React from 'react'
@@ -200,14 +200,26 @@ describe('VehicleSections', () => {
       expect(ctas.filter((c) => c.primary)).toHaveLength(1)
     })
 
-    it('names the band clip rather than leaving it decorative', () => {
-      // The band runs a clip here, so the accessible name is on the <video>
-      // and the still underneath it is only the poster.
-      const { container } = render(<VehicleSections slug="7-seater-mpv-v-class" />)
-      const clip = container.querySelector('video')
-      expect(clip).toHaveAttribute('aria-label', 'The cabin of an Everydays Travel 7-seater V-Class')
-      expect(clip).toHaveAttribute('poster')
-      expect(clip).not.toHaveAttribute('controls')
+    it('names the band clip once its still image has loaded in view', async () => {
+      vi.stubGlobal('IntersectionObserver', class {
+        constructor(private callback: (entries: { isIntersecting: boolean }[]) => void) {}
+        observe() { this.callback([{ isIntersecting: true }]) }
+        disconnect() {}
+      })
+
+      try {
+        const { container, unmount } = render(<VehicleSections slug="7-seater-mpv-v-class" />)
+        const label = 'The cabin of an Everydays Travel 7-seater V-Class'
+        const image = screen.getByRole('img', { name: label })
+        expect(container.querySelector('video')).toBeNull()
+        await act(async () => { fireEvent.load(image) })
+        const clip = container.querySelector('video')
+        expect(clip).toHaveAttribute('aria-label', label)
+        expect(clip).not.toHaveAttribute('controls')
+        unmount()
+      } finally {
+        vi.unstubAllGlobals()
+      }
     })
   })
 })

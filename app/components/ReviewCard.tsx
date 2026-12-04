@@ -3,7 +3,7 @@ import type { Review } from '@/app/data/reviews'
 // The white review card used on the testimonials section and in the booking
 // sidebar. One component so a review looks identical wherever it appears.
 
-const STARS_IMG = 'https://res.cloudinary.com/dckyndryf/image/upload/v1780237231/stars-5_w1ckxp.svg'
+const STARS_IMG = '/images/stars-5.svg'
 
 export function AvatarCircle({
   initials,

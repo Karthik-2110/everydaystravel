@@ -1,3 +1,4 @@
+import { COACH_PHOTO, MINIBUS_PHOTO, TOURISMO_PHOTO, TURAS_PHOTO } from '@/app/lib/fleet-media'
 import Image from 'next/image'
 import {
   ShieldCheck, Globe, Clock, Sparkles,
@@ -18,13 +19,10 @@ export const metadata = createPageMetadata({
   path: '/about',
 })
 
-const PHOTO = (path: string) =>
-  `https://res.cloudinary.com/dp4cbs8c2/image/upload/f_auto,q_auto,w_1800,c_limit/${path}`
-
-const HERO_PHOTO    = PHOTO('v1783784686/DSC09063_xjmaio.jpg')
-const VISION_PHOTO  = PHOTO('v1783783988/DSC09031_yjmhzx.jpg')
-const MISSION_PHOTO = PHOTO('v1783785511/IMG_6138_n9khty.jpg')
-const PROMISE_PHOTO = PHOTO('v1783784630/20260211_134438550_iOS_okfp39.jpg')
+const HERO_PHOTO    = COACH_PHOTO
+const VISION_PHOTO  = TURAS_PHOTO
+const MISSION_PHOTO = MINIBUS_PHOTO
+const PROMISE_PHOTO = TOURISMO_PHOTO
 
 const COMMITMENTS: { icon: LucideIcon; text: string }[] = [
   { icon: HeartHandshake, text: 'Delivering exceptional service and personalised travel experiences.' },
@@ -50,7 +48,7 @@ export default function AboutPage() {
       {/* ── Hero band ─────────────────────────────────────────────────────── */}
       <section aria-label="About Everydays Travel" className="relative overflow-hidden">
         <div className="absolute inset-0">
-          <Image src={HERO_PHOTO} alt="" fill priority unoptimized className="object-cover object-center" />
+          <Image src={HERO_PHOTO} alt="" fill loading="eager" fetchPriority="high" sizes="100vw" className="object-cover object-center" />
           <div className="absolute inset-0 bg-gradient-to-r from-[#0C0F1C] via-[#0C0F1C]/85 to-[#0C0F1C]/25" />
           <div className="absolute inset-0 bg-gradient-to-t from-[#0C0F1C] via-transparent to-[#0C0F1C]/70" />
         </div>
@@ -162,7 +160,7 @@ export default function AboutPage() {
         {/* ── Promise ─────────────────────────────────────────────────────── */}
         <section aria-label="Our promise" className="relative overflow-hidden">
           <div className="absolute inset-0">
-            <Image src={PROMISE_PHOTO} alt="" fill unoptimized className="object-cover object-center" />
+            <Image src={PROMISE_PHOTO} alt="" fill sizes="100vw" className="object-cover object-center" />
             <div className="absolute inset-0 bg-[#04060E]/85" />
             <div className="absolute inset-0 bg-gradient-to-b from-[#0C0F1C] via-transparent to-[#0C0F1C]" />
           </div>

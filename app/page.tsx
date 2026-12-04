@@ -1,3 +1,4 @@
+import { FOOTER_VIDEO, HERO_VIDEO, SECOND_HERO_VIDEO } from './lib/fleet-media'
 import LandingContent from './components/LandingContent'
 import Navbar from './components/Navbar'
 import Hero from './components/Hero'
@@ -13,12 +14,7 @@ export default function Home() {
       {/* The story copy that used to sit here is coming back once the card
           layout is settled — pass `story` and `storyCta` again to restore it. */}
       <Hero
-        videoSrc={[
-          'https://res.cloudinary.com/dp4cbs8c2/video/upload/v1790949398/IMG_3033_unp5tm.mov',
-          'https://res.cloudinary.com/dp4cbs8c2/video/upload/v1787915285/IMG_5928_1_esggvf.mov',
-          'https://res.cloudinary.com/dp4cbs8c2/video/upload/v1792358531/IMG_8891_ydgx80.mov',
-          'https://res.cloudinary.com/dp4cbs8c2/video/upload/v1792359596/IMG_7902_jxle1v.mov',
-        ]}
+        videoSrc={[HERO_VIDEO, SECOND_HERO_VIDEO, FOOTER_VIDEO]}
         lines={[
           { text: 'Choose Everydays Travel', accent: false },
           { text: 'for coach hire in London', accent: true },

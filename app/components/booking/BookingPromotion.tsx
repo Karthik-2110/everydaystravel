@@ -1,28 +1,31 @@
 'use client'
 
+import { MINIBUS_PHOTO, TOURISMO_PHOTO, TURAS_PHOTO } from '@/app/lib/fleet-media'
+
 import Image from 'next/image'
 import { useEffect, useState } from 'react'
 
 const promotions = [
   {
-    image: 'https://res.cloudinary.com/dp4cbs8c2/image/upload/f_auto,q_auto,w_960,c_limit/v1783783988/DSC09031_yjmhzx.jpg',
+    image: TURAS_PHOTO,
     title: 'Luxury coach and minibus hire',
     description: 'Travel together in comfort with a professional driver and a vehicle suited to your group.',
   },
   {
-    image: 'https://res.cloudinary.com/dp4cbs8c2/image/upload/f_auto,q_auto,w_960,c_limit/v1783784630/20260211_134438550_iOS_okfp39.jpg',
+    image: TOURISMO_PHOTO,
     title: 'Airport transfers for groups',
     description: 'From Heathrow pickups to departures across London, we’ll help plan the journey around your flight.',
   },
   {
-    image: 'https://res.cloudinary.com/dp4cbs8c2/image/upload/f_auto,q_auto,w_960,c_limit/v1783785511/IMG_6138_n9khty.jpg',
+    image: MINIBUS_PHOTO,
     title: 'Wedding and event transport',
     description: 'Bring your guests together with transport planned around your venue and timings.',
   },
 ]
 
 export default function BookingPromotion() {
-  const [activeIndex, setActiveIndex] = useState(0)
+  const [rotation, setRotation] = useState({ active: 0, requested: 0, loaded: new Set<number>() })
+  const { active, requested, loaded } = rotation
 
   useEffect(() => {
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -32,7 +35,14 @@ export default function BookingPromotion() {
       window.clearInterval(timer)
       if (!preference.matches) {
         timer = window.setInterval(() => {
-          setActiveIndex(index => (index + 1) % promotions.length)
+          setRotation(previous => {
+            const next = (previous.requested + 1) % promotions.length
+            return {
+              ...previous,
+              requested: next,
+              active: previous.loaded.has(next) ? next : previous.active,
+            }
+          })
         }, 5000)
       }
     }
@@ -50,11 +60,26 @@ export default function BookingPromotion() {
       {promotions.map(({ image, title, description }, index) => (
         <div
           key={title}
-          aria-hidden={index !== activeIndex}
-          className={`col-start-1 row-start-1 motion-safe:transition-opacity motion-safe:duration-500 ${index === activeIndex ? 'opacity-100' : 'opacity-0'}`}
+          aria-hidden={index !== active}
+          className={`col-start-1 row-start-1 motion-safe:transition-opacity motion-safe:duration-500 ${index === active ? 'opacity-100' : 'opacity-0'}`}
         >
           <div className="relative aspect-[4/3]">
-            <Image src={image} alt="" fill sizes="26vw" loading="eager" className="object-cover" />
+            {(index === requested || loaded.has(index) || index === active) && (
+              <Image
+                src={image}
+                alt=""
+                fill
+                sizes="(max-width: 1023px) 86vw, 26vw"
+                className="object-cover"
+                onLoad={() => {
+                  setRotation(previous => ({
+                    ...previous,
+                    active: index === previous.requested ? index : previous.active,
+                    loaded: new Set(previous.loaded).add(index),
+                  }))
+                }}
+              />
+            )}
             <div className="absolute inset-0 bg-gradient-to-t from-[#0D1221]/65 via-transparent to-transparent" aria-hidden />
           </div>
           <div className="px-2 py-3 [overflow-wrap:anywhere] sm:px-4 sm:py-5 lg:px-5 lg:pb-6">

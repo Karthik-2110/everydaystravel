@@ -1,5 +1,7 @@
 'use client'
 
+import { COACH_PHOTO, MINIBUS_PHOTO, TOURISMO_PHOTO, TURAS_PHOTO } from '@/app/lib/fleet-media'
+
 import { useState, useCallback } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -12,22 +14,22 @@ const SLIDES = [
   {
     caption: 'Wedding transport',
     href:    '/services/weddings-events',
-    src:     'https://res.cloudinary.com/dp4cbs8c2/image/upload/f_auto,q_auto,w_2400,c_limit/v1783785511/IMG_6138_n9khty.jpg',
+    src:     MINIBUS_PHOTO,
   },
   {
     caption: 'Airport transfers',
     href:    '/services/airport-transfers',
-    src:     'https://res.cloudinary.com/dp4cbs8c2/image/upload/f_auto,q_auto,w_2400,c_limit/v1783784630/20260211_134438550_iOS_okfp39.jpg',
+    src:     TOURISMO_PHOTO,
   },
   {
     caption: 'Corporate travel',
     href:    '/services/corporate',
-    src:     'https://res.cloudinary.com/dp4cbs8c2/image/upload/f_auto,q_auto,w_2400,c_limit/v1783784686/DSC09063_xjmaio.jpg',
+    src:     COACH_PHOTO,
   },
   {
     caption: 'Group travel',
     href:    '/services/group-travel',
-    src:     'https://res.cloudinary.com/dp4cbs8c2/image/upload/f_auto,q_auto,w_2400,c_limit/v1783783988/DSC09031_yjmhzx.jpg',
+    src:     TURAS_PHOTO,
   },
 ]
 
@@ -70,8 +72,8 @@ export default function ContactHero() {
                   src={slide.src}
                   alt={slide.caption}
                   fill
-                  priority={index === 0}
-                  unoptimized
+                  loading="eager"
+                  fetchPriority={index === 0 ? 'high' : undefined}
                   sizes="100vw"
                   className="object-cover object-center"
                 />

@@ -238,7 +238,7 @@ describe('ServiceSections', () => {
 
     it('names the venues it serves, which the spec above never does', () => {
       render(<ServiceSections slug="corporate" />)
-      expect(screen.getByText(/ExCeL, Olympia and the QEII Centre/)).toBeInTheDocument()
+      expect(screen.getByText(/into the exhibition halls at ExCeL, Olympia and the QEII Centre/)).toBeInTheDocument()
     })
 
     it('shows a photo carousel with working controls', () => {
@@ -257,7 +257,7 @@ describe('ServiceSections', () => {
 
       expect(screen.getByAltText(/^an everydays travel coach on corporate work$/i)).toBeInTheDocument()
       await user.click(screen.getByRole('button', { name: /next photo/i }))
-      expect(screen.getByAltText(/mercedes-benz s-class/i)).toBeInTheDocument()
+      expect(screen.getByAltText(/mercedes-benz v-class/i)).toBeInTheDocument()
     })
 
     it('gives every vehicle-list item an icon', () => {

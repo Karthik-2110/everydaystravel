@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, it, expect, vi } from 'vitest'
 import React from 'react'
 import VehicleImageGallery from '@/app/components/VehicleImageGallery'
-import { V_CLASS_IMAGES, V_CLASS_VIDEOS } from '@/app/data/fleet'
+import { V_CLASS_IMAGES } from '@/app/data/fleet'
 
 // `AnimatePresence mode="wait"` holds the incoming slide until the outgoing one
 // finishes exiting. In jsdom that exit never completes, so the crossfade is
@@ -37,7 +37,10 @@ vi.mock('motion/react', () => ({
  */
 
 const NAME   = 'Mercedes-Benz V-Class Executive'
-const CLIPS  = V_CLASS_VIDEOS
+const CLIPS = [1, 2, 3].map(n => ({
+  src: `/test-clip-${n}.mp4`,
+  poster: V_CLASS_IMAGES[n - 1],
+}))
 const PHOTOS = V_CLASS_IMAGES
 
 const gallery = () =>

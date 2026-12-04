@@ -1,3 +1,4 @@
+import { COACH_PHOTO, MPV_PHOTO, TOURISMO_PHOTO, TURAS_PHOTO } from '../lib/fleet-media'
 import {
   PlaneLanding, TimerReset, Handshake, Hourglass, Car, BadgePoundSterling,
   Plane, UserCheck, Briefcase, BadgeCheck, Baby, Clock,
@@ -115,21 +116,10 @@ export interface ServiceContent {
 
 // ── Content ───────────────────────────────────────────────────────────────────
 
-const cdn = (path: string) =>
-  `https://res.cloudinary.com/dp4cbs8c2/image/upload/f_auto,q_auto,w_1400,c_limit/${path}`
-
-/** The two vehicles most often sent on a transfer, from `app/data/fleet.ts`. */
-const V_CLASS_PHOTO = cdn('v1783787244/2d6095da-5ce2-48b0-a84f-5453ad8d3db0_pmmmbz.jpg')
-const S_CLASS_PHOTO = cdn('v1783787266/837f9f74-eb75-4beb-9553-2424ced64ace_rhx7vy.jpg')
-
-const AIRPORT_FLEET_PHOTO =
-  'https://res.cloudinary.com/dp4cbs8c2/image/upload/f_auto,q_auto,w_1400,c_limit/v1783784630/20260211_134438550_iOS_okfp39.jpg'
-
-/** The midi coach, for the away day that does not fill a full-size coach. */
-const TURAS_35_PHOTO = cdn('v1783787232/0712a7cf-b45c-45e5-86cf-71de3a21ab55_zrwpei.jpg')
-
-/** A different frame from the carousel's, so the band is not a repeat. */
-const CORPORATE_FLEET_PHOTO = cdn('v1783783909/IMG_8109_hqk5fk.jpg')
+const V_CLASS_PHOTO = MPV_PHOTO
+const AIRPORT_FLEET_PHOTO = TOURISMO_PHOTO
+const TURAS_35_PHOTO = TURAS_PHOTO
+const CORPORATE_FLEET_PHOTO = COACH_PHOTO
 
 export const SERVICE_CONTENT: Record<string, ServiceContent> = {
 
@@ -196,10 +186,10 @@ export const SERVICE_CONTENT: Record<string, ServiceContent> = {
         },
       ],
       carousel: [
-        { src: AIRPORT_TRANSFER_IMAGES[0], alt: 'An Everydays Travel airport transfer' },
+        { src: AIRPORT_TRANSFER_IMAGES[1], alt: 'An Everydays Travel airport transfer' },
         { src: V_CLASS_PHOTO,              alt: 'Mercedes-Benz V-Class, used for family and small-group transfers' },
-        { src: S_CLASS_PHOTO,              alt: 'Mercedes-Benz S-Class, used for executive transfers' },
-        { src: AIRPORT_TRANSFER_IMAGES[1], alt: 'An Everydays Travel vehicle' },
+        { src: TURAS_PHOTO,                alt: 'An Everydays Travel midi coach' },
+        { src: AIRPORT_TRANSFER_IMAGES[2], alt: 'An Everydays Travel vehicle' },
       ],
     },
 
@@ -301,7 +291,7 @@ export const SERVICE_CONTENT: Record<string, ServiceContent> = {
       ],
       carousel: [
         { src: CORPORATE_IMAGES[0], alt: 'An Everydays Travel coach on corporate work' },
-        { src: S_CLASS_PHOTO,       alt: 'Mercedes-Benz S-Class, used for client and executive transfers' },
+        { src: V_CLASS_PHOTO,       alt: 'Mercedes-Benz V-Class, used for client and executive transfers' },
         { src: CORPORATE_IMAGES[1], alt: 'A 49-seater Mercedes Turismo, used for conference groups' },
         { src: TURAS_35_PHOTO,      alt: 'The 35-seater Turas Midi coach, used for away days and smaller teams' },
       ],

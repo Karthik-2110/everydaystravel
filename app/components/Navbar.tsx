@@ -230,14 +230,14 @@ export default function Navbar({
             className="flex-shrink-0 select-none"
           >
             {/* width/height are the file's intrinsic 512x267 — declaring the real
-                ratio stops next/image warning; CSS below sets the display size.
-                `priority` because this logo is the above-the-fold LCP element. */}
+                ratio reserves space while the logo loads. */}
             <Image
               src="/images/everyday_logo.avif"
               alt="Everydays Travel"
               width={512}
               height={267}
-              priority
+              loading="eager"
+              sizes="119px"
               className="h-[62px] w-auto object-contain"
             />
           </Link>

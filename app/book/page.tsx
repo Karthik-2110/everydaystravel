@@ -1,3 +1,4 @@
+import { MINIBUS_PHOTO } from '@/app/lib/fleet-media'
 import Image from 'next/image'
 import { UserCheck, ShieldCheck, Clock } from 'lucide-react'
 import Navbar from '../components/Navbar'
@@ -15,7 +16,7 @@ export const metadata = createPageMetadata({
 })
 
 const HERO_IMAGE =
-  'https://res.cloudinary.com/dp4cbs8c2/image/upload/f_auto,q_auto,w_2400,c_limit/v1783785511/IMG_6138_n9khty.jpg'
+  MINIBUS_PHOTO
 
 const CHIPS = [
   { icon: UserCheck,   label: 'Professional Drivers' },
@@ -35,8 +36,9 @@ export default function BookPage() {
             src={HERO_IMAGE}
             alt=""
             fill
-            priority
-            unoptimized
+            loading="eager"
+            fetchPriority="high"
+            sizes="100vw"
             className="object-cover object-center"
           />
           <div className="absolute inset-0 bg-gradient-to-r from-[#0C0F1C] via-[#0C0F1C]/85 to-[#0C0F1C]/25" />

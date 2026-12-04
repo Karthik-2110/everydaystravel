@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
+import { FLEET_MEDIA_HOST } from './app/lib/fleet-media';
 
 const nextConfig: NextConfig = {
+  experimental: { agentUpgrade: "security" },
   // `GOOGLE_MAPS_API_KEY` is set unprefixed in Vercel, but the Places SDK runs in
   // the browser (PlacesAutocompleteField is a client component). This inlines the
   // value into the client bundle at build time, the same way a NEXT_PUBLIC_ var
@@ -11,16 +13,7 @@ const nextConfig: NextConfig = {
   },
   images: {
     remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: 'res.cloudinary.com',
-        pathname: '/dckyndryf/**',
-      },
-      {
-        protocol: 'https',
-        hostname: 'res.cloudinary.com',
-        pathname: '/dp4cbs8c2/**',
-      },
+      { protocol: 'https', hostname: FLEET_MEDIA_HOST, pathname: '/**', search: '' },
     ],
   },
 };

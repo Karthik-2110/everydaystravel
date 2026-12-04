@@ -32,7 +32,7 @@ export default function ServiceFacilities({ slug }: { slug: string }) {
             { image: images[1] ?? images[0], title: 'See the cabin before you book', text: 'Explore our real fleet photos and compare seating and cabin layouts. Tell us about any mobility or access requirements.' },
             { image: images[2] ?? images[0], title: 'Choose the facilities you need', text: 'Ask about WiFi, charging, air conditioning, luggage capacity and onboard WC. Facilities vary by vehicle and are confirmed with your booking.' }].map(item => (
             <figure key={item.title} className="overflow-hidden rounded-2xl border border-white/10 bg-[#0D1221]">
-              <div className="relative aspect-[3/2]"><Image src={item.image} alt={`${service.name}: ${item.title}`} fill unoptimized sizes="(max-width: 640px) 100vw, 33vw" className="object-cover" /></div>
+              <div className="relative aspect-[3/2]"><Image src={item.image} alt={`${service.name}: ${item.title}`} fill sizes="(max-width: 640px) 100vw, 33vw" className="object-cover" /></div>
               <figcaption className="p-5"><h3 className="text-lg font-semibold text-white">{item.title}</h3><p className="mt-3 text-sm leading-relaxed text-white/65">{item.text}</p></figcaption>
             </figure>
           ))}
