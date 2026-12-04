@@ -3,7 +3,8 @@ import Hero from '../components/Hero'
 import ServicesGrid from '../components/ServicesGrid'
 import Footer from '../components/Footer'
 import { createPageMetadata } from '../lib/seo'
-import { CHAUFFEUR_CARS, LUXURY_MINIBUSES, EXECUTIVE_COACHES } from '../data/fleet'
+import { CHAUFFEUR_CARS, LUXURY_MINIBUSES } from '../data/fleet'
+import { COACH_PHOTO } from '../lib/fleet-media'
 
 export const metadata = createPageMetadata({
   title: 'Coach & Minibus Fleet',
@@ -14,8 +15,6 @@ export const metadata = createPageMetadata({
 
 const carImage = CHAUFFEUR_CARS.find(vehicle => vehicle.slug === 'mercedes-s-class')!.image
 const minibusImage = LUXURY_MINIBUSES.find(vehicle => vehicle.slug === '16-seater-minibus')!.image
-const coachImage = EXECUTIVE_COACHES.find(vehicle => vehicle.slug === '53-seater-coach')!.images!
-  .find(image => image.includes('IMG_4946_ye0wnd'))!
 
 const FLEET = [
   {
@@ -33,7 +32,7 @@ const FLEET = [
   {
     name:        'Executive Coaches',
     description: '35 to 55-seat executive coaches for group days out, events and longer journeys across the UK and Europe.',
-    image:       coachImage,
+    image:       COACH_PHOTO,
     href:        '/fleet/executive-coaches',
   },
 ]
@@ -50,7 +49,7 @@ export default function FleetPage() {
           { text: 'Every Occasion',  accent: true  },
         ]}
         subtext="From executive chauffeur cars to luxury minibuses and premium coaches. Every vehicle in our fleet is maintained to the highest standard."
-        imageSrc={coachImage.replace('w_1600', 'w_2400')}
+        imageSrc={COACH_PHOTO}
       />
       <ServicesGrid
         services={FLEET}
