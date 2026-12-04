@@ -12,6 +12,9 @@ const nextConfig: NextConfig = {
     GOOGLE_MAPS_API_KEY: process.env.GOOGLE_MAPS_API_KEY,
   },
   images: {
+    // Vercel's image optimizer is currently rejected by the R2 origin.
+    // Keep media available by serving its source URLs directly.
+    unoptimized: true,
     remotePatterns: [
       { protocol: 'https', hostname: FLEET_MEDIA_HOST, pathname: '/**', search: '' },
     ],
