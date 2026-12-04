@@ -5,9 +5,8 @@ import type { ServiceFilm } from '../data/business-services'
 export default function FleetFilm({ film }: { film: ServiceFilm }) {
   return (
     <figure>
-      <video controls muted loop playsInline preload="none" poster={film.poster}
+      <video controls muted loop playsInline preload="none" src={film.src} poster={film.poster}
         aria-label={film.caption} className="block w-full aspect-video lg:aspect-[21/9] object-cover bg-[#0C0F1C]">
-        <source src={film.src} type="video/mp4" />
         Your browser does not support this video. <a href={film.src}>Open the fleet film</a>.
       </video>
       <figcaption className="site-container py-4 text-sm leading-relaxed text-white/65">{film.caption}</figcaption>

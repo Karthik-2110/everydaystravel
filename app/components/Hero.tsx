@@ -1,14 +1,14 @@
 'use client'
 
-import { useRef, useEffect, useState, useMemo } from 'react'
+import { COACH_PHOTO } from '@/app/lib/fleet-media'
+
 import { motion } from 'motion/react'
-import Image from 'next/image'
+import BackgroundMedia from './BackgroundMedia'
 import { Phone } from 'lucide-react'
 import HeroQuoteForm from './HeroQuoteForm'
 import TrustBar from './TrustBar'
 import { WhatsAppIcon, WHATSAPP_HREF, SOCIAL_BRAND } from './icons/social'
 import { PHONE, PHONE_HREF } from './contact/contact-details'
-import { videoVariants } from '@/app/lib/cloudinary'
 
 // ── Animation helpers ───────────────────────────────────────────────────────
 
@@ -59,7 +59,7 @@ export interface HeroProps {
 }
 
 const DEFAULT_HERO_IMAGE =
-  'https://res.cloudinary.com/dp4cbs8c2/image/upload/f_auto,q_auto,w_2400,c_limit/v1783784686/DSC09063_xjmaio.jpg'
+  COACH_PHOTO
 
 const DEFAULT_LINES: HeroLine[] = [
   { text: 'Luxury Coach &', accent: false },
@@ -80,62 +80,20 @@ export default function Hero({
   imageSrc = DEFAULT_HERO_IMAGE,
   inlineForm = false,
 }: HeroProps = {}) {
-  const clips = useMemo(
-    () => (Array.isArray(videoSrc) ? videoSrc : videoSrc ? [videoSrc] : []),
-    [videoSrc],
-  )
-  const [current, setCurrent] = useState(0)
-  const videoRefs = useRef<(HTMLVideoElement | null)[]>([])
+  const clips = typeof videoSrc === 'string' ? [videoSrc] : videoSrc
 
-  // Every clip is mounted so the next one is buffered before its turn; only
-  // the current one is visible and playing.
-  useEffect(() => {
-    const el = videoRefs.current[current]
-    if (!el) return
-    el.muted = true
-    el.currentTime = 0
-    el.play().catch(() => {})
-  }, [current, clips])
   return (
     <section
       aria-label="hero"
       className="relative flex flex-col min-h-screen bg-[#0C0F1C]"
     >
-      {/* Background — video or image */}
-      {clips.length > 0 ? (
-        clips.map((clip, i) => {
-          const { webm, mp4 } = videoVariants(clip)
-          return (
-            <video
-              key={clip}
-              ref={(el) => { videoRefs.current[i] = el }}
-              loop={clips.length === 1}
-              muted
-              playsInline
-              autoPlay={i === 0}
-              preload="auto"
-              onEnded={() => setCurrent((n) => (n + 1) % clips.length)}
-              className={[
-                'absolute inset-0 w-full h-full object-cover object-center',
-                'transition-opacity duration-700',
-                i === current ? 'opacity-100' : 'opacity-0',
-              ].join(' ')}
-            >
-              <source src={mp4} type="video/mp4" />
-              <source src={webm} type="video/webm" />
-            </video>
-          )
-        })
-      ) : (
-        <Image
-          src={imageSrc}
-          alt="Everydays Travel fleet of luxury coaches"
-          fill
-          priority
-          unoptimized
-          className="object-cover object-center"
-        />
-      )}
+      <BackgroundMedia
+        image={imageSrc}
+        alt="Everydays Travel fleet of luxury coaches"
+        sizes="100vw"
+        clips={clips}
+        aboveFold
+      />
 
       {/* Gradient layers */}
       <div className="absolute inset-0 bg-gradient-to-b from-[#0C0F1C]/40 via-transparent to-transparent" />

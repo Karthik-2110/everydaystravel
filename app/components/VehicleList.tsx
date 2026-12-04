@@ -37,7 +37,6 @@ function VehicleCard({ vehicle, category }: { vehicle: Vehicle; category?: strin
           src={vehicle.image}
           alt={vehicle.name}
           fill
-          unoptimized
           sizes="(max-width: 1024px) 100vw, 400px"
           className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
         />

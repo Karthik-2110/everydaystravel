@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { FLEET_MEDIA_HOST } from './app/lib/fleet-media';
 
 const nextConfig: NextConfig = {
   experimental: { agentUpgrade: "security" },
@@ -12,16 +13,7 @@ const nextConfig: NextConfig = {
   },
   images: {
     remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: 'res.cloudinary.com',
-        pathname: '/dckyndryf/**',
-      },
-      {
-        protocol: 'https',
-        hostname: 'res.cloudinary.com',
-        pathname: '/dp4cbs8c2/**',
-      },
+      { protocol: 'https', hostname: FLEET_MEDIA_HOST, pathname: '/**', search: '' },
     ],
   },
 };

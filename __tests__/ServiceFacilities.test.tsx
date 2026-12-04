@@ -2,6 +2,7 @@ import { render, screen, cleanup } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import ServiceFacilities from '@/app/components/service/ServiceFacilities'
 import { SERVICES } from '@/app/components/ServiceList'
+import { isFleetMediaUrl } from '@/app/lib/fleet-media'
 import { DEFAULT_SERVICES } from '@/app/components/ServicesGrid'
 
 afterEach(cleanup)
@@ -12,7 +13,7 @@ describe('service photography and facilities', () => {
     for (const service of SERVICES) {
       expect(service.images!.length).toBeGreaterThanOrEqual(3)
       expect(service.image).toBe(service.images![0])
-      expect(service.images!.every(image => image.includes('/dp4cbs8c2/'))).toBe(true)
+      expect(service.images!.every(isFleetMediaUrl)).toBe(true)
       expect(new Set(service.images).size).toBe(service.images!.length)
     }
   })

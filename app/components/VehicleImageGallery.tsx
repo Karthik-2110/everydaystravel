@@ -109,8 +109,9 @@ export default function VehicleImageGallery({ images, videos, vehicleName }: Pro
                 src={current.src}
                 alt={vehicleName}
                 fill
-                unoptimized
-                priority
+                loading="eager"
+                fetchPriority={selected === 0 ? 'high' : undefined}
+                sizes="(max-width: 1023px) 86vw, 60vw"
                 className="object-cover"
               />
             )}
@@ -158,7 +159,7 @@ export default function VehicleImageGallery({ images, videos, vehicleName }: Pro
               src={slide.kind === 'video' ? slide.poster : slide.src}
               alt={slide.kind === 'video' ? `${vehicleName} video ${slide.n}` : `${vehicleName} view ${slide.n}`}
               fill
-              unoptimized
+              sizes="(max-width: 1023px) 22vw, 15vw"
               className="object-cover"
             />
             {slide.kind === 'video' && (

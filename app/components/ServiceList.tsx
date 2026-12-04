@@ -13,37 +13,25 @@ const coach = photos('53-seater-coach')
 const tourer = photos('55-seater-neoplan-tourliner')
 const midi = photos('35-seater-turas-midi')
 const minibus = photos('16-seater-minibus')
-const saloon = photos('mercedes-s-class')
 const mpv = photos('7-seater-mpv-v-class')
 
 // Mix vehicle sizes and cabin views so visitors can compare their journey options.
 export const SERVICE_IMAGES: Record<string, string[]> = {
   'private-hire': [midi[0], midi[3], minibus[0], coach[0]],
-  corporate: [coach[6], mpv[1], saloon[0], midi[3]],
-  'weddings-events': [saloon[0], mpv[1], minibus[0], coach[6]],
+  corporate: [coach[6], mpv[1], midi[3]],
+  'weddings-events': [mpv[1], mpv[0], minibus[0], coach[6]],
   'school-trips': [coach[0], midi[3], midi[0], minibus[0]],
   'group-travel': [tourer[0], midi[3], coach[0], minibus[0]],
   'sports-team-travel': [photos('49-seater-mercedes-turismo')[1], midi[3], tourer[0], minibus[0]],
   'cruise-port-transfers': [tourer[0], mpv[1], coach[6], minibus[0]],
-  'executive-travel': [saloon[0], mpv[1], saloon[5], mpv[0]],
+  'executive-travel': [mpv[0], mpv[1], mpv[2]],
   'staff-shuttles': [coach[6], midi[3], minibus[0], mpv[1]],
-  'event-coach-hire': [tourer[0], midi[3], saloon[0], coach[6]],
+  'event-coach-hire': [tourer[0], midi[3], mpv[0], coach[6]],
 }
 
 
-/** Real airport photos — first is the card, the rest fill the service gallery. */
-export const AIRPORT_TRANSFER_IMAGES = [
-  'https://res.cloudinary.com/dp4cbs8c2/image/upload/f_auto,q_auto,w_1200,c_limit/v1783787064/IMG_6170_fxbudt.jpg',
-  'https://res.cloudinary.com/dp4cbs8c2/image/upload/f_auto,q_auto,w_1200,c_limit/v1783784630/20260211_134438550_iOS_okfp39.jpg',
-]
-
-/**
- * Corporate work photographed as it actually goes out: the 53-seater that
- * carries a conference group, the 49-seater, and the S-Class that carries one
- * director. Same reason the airport service has its own photos rather than the
- * stand-in — a placeholder argues we have nothing to show.
- */
-export const CORPORATE_IMAGES = [coach[6], photos('49-seater-mercedes-turismo')[1], saloon[0]]
+export const AIRPORT_TRANSFER_IMAGES = [mpv[0], minibus[1], photos('49-seater-mercedes-turismo')[0]]
+export const CORPORATE_IMAGES = [coach[6], photos('49-seater-mercedes-turismo')[1], mpv[0]]
 
 const SERVICE_CATALOGUE: Vehicle[] = [
   {

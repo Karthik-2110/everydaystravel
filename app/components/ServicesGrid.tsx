@@ -42,8 +42,7 @@ function ServiceCard({ service }: { service: ServiceItem }) {
         src={service.image}
         alt={service.name}
         fill
-        unoptimized
-        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+        sizes="(max-width: 639px) 86vw, (max-width: 1023px) 43vw, 29vw"
         className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]"
       />
 

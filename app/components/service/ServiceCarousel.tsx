@@ -46,7 +46,6 @@ export default function ServiceCarousel({ slides }: { slides: CarouselSlide[] })
               src={slide.src}
               alt={slide.alt}
               fill
-              unoptimized
               sizes="(max-width: 1024px) 100vw, 45vw"
               className="object-cover"
             />

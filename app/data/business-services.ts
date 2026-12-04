@@ -1,6 +1,6 @@
 import { CORPORATE_IMAGES } from '../components/ServiceList'
-import { V_CLASS_VIDEOS } from './fleet'
-import { videoVariants } from '../lib/cloudinary'
+import { V_CLASS_VIDEO } from './fleet'
+import { COACH_PHOTO, HERO_VIDEO, SECOND_HERO_VIDEO } from '../lib/fleet-media'
 
 export interface ServiceFilm {
   src: string
@@ -8,9 +8,9 @@ export interface ServiceFilm {
   caption: string
 }
 
-const coachFilm = (path: string, caption: string): ServiceFilm => ({
-  src: videoVariants(`https://res.cloudinary.com/dp4cbs8c2/video/upload/${path}.mov`).mp4,
-  poster: `https://res.cloudinary.com/dp4cbs8c2/video/upload/so_0,f_jpg,q_auto,w_1600/${path}.jpg`,
+const coachFilm = (src: string, caption: string): ServiceFilm => ({
+  src,
+  poster: COACH_PHOTO,
   caption,
 })
 
@@ -34,7 +34,7 @@ export const BUSINESS_SERVICES: Record<string, BusinessService> = {
     title: 'Staff Shuttle Services in London',
     description: 'Premium staff shuttle services in London with professional drivers. Employee transport, station connections and inter-site journeys, backed by 17+ years of industry experience.',
     intro: 'A considered start and finish to the working day. Bring your team together with premium vehicles, professional drivers and an employee transport plan shaped around your workplace. We bring 17+ years of industry experience to the details that make a regular service work.',
-    hero: coachFilm('v1790949398/IMG_3033_unp5tm', 'Explore our coach fleet. Speak to us about the vehicle specification for your staff service.'),
+    hero: coachFilm(HERO_VIDEO, 'Explore our coach fleet. Speak to us about the vehicle specification for your staff service.'),
     sections: [
       {
         heading: 'From the station to the workplace',
@@ -61,7 +61,7 @@ export const BUSINESS_SERVICES: Record<string, BusinessService> = {
         links: [{ label: 'Request a staff shuttle proposal', href: '/book' }, { label: 'Read customer reviews', href: '/reviews' }],
       },
     ],
-    cabin: { ...V_CLASS_VIDEOS[2], caption: 'Inside our V-Class: an executive option for smaller groups. Larger shuttle vehicles have their own specifications.' },
+    cabin: { ...V_CLASS_VIDEO, caption: 'Inside our V-Class: an executive option for smaller groups. Larger shuttle vehicles have their own specifications.' },
     image: CORPORATE_IMAGES[0],
     imageAlt: 'An Everydays Travel coach available for larger staff transport groups',
     closing: 'A better-planned journey to work.',
@@ -71,7 +71,7 @@ export const BUSINESS_SERVICES: Record<string, BusinessService> = {
     title: 'Event Coach Hire in London',
     description: 'Premium event coach hire in London for conferences, exhibitions and private occasions. Professional drivers and tailored group transport with 17+ years of industry experience.',
     intro: 'The journey is part of the occasion. Welcome guests with premium coach and minibus transport, professional drivers and a schedule built around your event. Our 17+ years of industry experience helps bring the hotel, venue and return journey into one considered plan.',
-    hero: coachFilm('v1787915285/IMG_5928_1_esggvf', 'A closer look at our fleet. Vehicles for your event are agreed around capacity, luggage and facilities.'),
+    hero: coachFilm(SECOND_HERO_VIDEO, 'A closer look at our fleet. Vehicles for your event are agreed around capacity, luggage and facilities.'),
     sections: [
       {
         heading: 'Conferences, exhibitions and guest arrivals',
@@ -98,7 +98,7 @@ export const BUSINESS_SERVICES: Record<string, BusinessService> = {
         links: [{ label: 'Plan your event transport', href: '/book' }, { label: 'Meet Everydays Travel', href: '/about' }],
       },
     ],
-    cabin: { ...V_CLASS_VIDEOS[2], caption: 'Our V-Class interior, an option for smaller VIP parties. Ask us about the facilities on your chosen event vehicle.' },
+    cabin: { ...V_CLASS_VIDEO, caption: 'Our V-Class interior, an option for smaller VIP parties. Ask us about the facilities on your chosen event vehicle.' },
     image: CORPORATE_IMAGES[1],
     imageAlt: 'An Everydays Travel coach for event and conference group transport',
     closing: 'Give your guests a considered arrival.',
@@ -112,7 +112,7 @@ export const WEST_LONDON_SERVICE: BusinessService = {
   title: 'Coach Hire in West London',
   description: 'Premium West London coach and minibus hire with professional drivers and 17+ years of industry experience. Private, school, corporate and airport group travel.',
   intro: 'Premium group travel from West London, planned around your people and your day. From our Feltham depot, we arrange coach and minibus hire with professional drivers for local collections, Heathrow transfers and journeys further afield. Bringing 17+ years of industry experience to every itinerary.',
-  hero: coachFilm('v1790949398/IMG_3033_unp5tm', 'Explore the Everydays Travel fleet, based in Feltham. Your vehicle is selected around your group and itinerary.'),
+  hero: coachFilm(HERO_VIDEO, 'Explore the Everydays Travel fleet, based in Feltham. Your vehicle is selected around your group and itinerary.'),
   sections: [
     {
       heading: 'A local starting point for your journey',
@@ -140,7 +140,7 @@ export const WEST_LONDON_SERVICE: BusinessService = {
       links: [{ label: 'Compare executive coaches', href: '/fleet/executive-coaches' }, { label: 'Explore minibuses', href: '/fleet/luxury-minibuses' }, { label: 'Plan your West London journey', href: '/book' }],
     },
   ],
-  cabin: { ...V_CLASS_VIDEOS[2], caption: 'Inside our V-Class, an executive option for smaller groups. Each vehicle has its own seating and facilities.' },
+  cabin: { ...V_CLASS_VIDEO, caption: 'Inside our V-Class, an executive option for smaller groups. Each vehicle has its own seating and facilities.' },
   image: CORPORATE_IMAGES[0],
   imageAlt: 'An Everydays Travel coach available for group travel from West London',
   closing: 'Your West London journey starts here.',

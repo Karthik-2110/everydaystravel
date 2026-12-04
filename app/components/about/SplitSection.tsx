@@ -36,8 +36,8 @@ export default function SplitSection({
               src={imageSrc}
               alt={imageAlt}
               fill
-              unoptimized
-              priority={priority}
+              loading={priority ? 'eager' : 'lazy'}
+              fetchPriority={priority ? 'high' : undefined}
               sizes="(max-width: 1024px) 100vw, 50vw"
               className="object-cover object-center"
             />

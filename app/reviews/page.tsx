@@ -1,3 +1,4 @@
+import { COACH_PHOTO } from '@/app/lib/fleet-media'
 import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
@@ -14,7 +15,7 @@ export const metadata = createPageMetadata({
 })
 
 const HERO_PHOTO =
-  'https://res.cloudinary.com/dp4cbs8c2/image/upload/f_auto,q_auto,w_2400,c_limit/v1783787064/IMG_6170_fxbudt.jpg'
+  COACH_PHOTO
 
 export default function ReviewsPage() {
   return (
@@ -24,7 +25,7 @@ export default function ReviewsPage() {
       {/* ── Hero band ─────────────────────────────────────────────────────── */}
       <section aria-label="Client reviews" className="relative overflow-hidden">
         <div className="absolute inset-0">
-          <Image src={HERO_PHOTO} alt="" fill priority unoptimized className="object-cover object-center" />
+          <Image src={HERO_PHOTO} alt="" fill loading="eager" fetchPriority="high" sizes="100vw" className="object-cover object-center" />
           <div className="absolute inset-0 bg-gradient-to-r from-[#0C0F1C] via-[#0C0F1C]/85 to-[#0C0F1C]/25" />
           <div className="absolute inset-0 bg-gradient-to-t from-[#0C0F1C] via-transparent to-[#0C0F1C]/70" />
         </div>

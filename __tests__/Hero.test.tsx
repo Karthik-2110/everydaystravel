@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import { vi, describe, it, expect } from 'vitest'
 import Hero from '@/app/components/Hero'
 
@@ -63,4 +63,38 @@ describe('Hero', () => {
     expect(screen.getByRole('link', { name: /call 020 8941 8354/i })).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: /instagram/i })).not.toBeInTheDocument()
   })
+})
+
+it('loads the hero photo before video and requests only the current clip while visible', () => {
+  let changeVisibility: (visible: boolean) => void = () => {}
+  vi.stubGlobal('IntersectionObserver', class {
+    constructor(callback: (entries: { isIntersecting: boolean }[]) => void) {
+      changeVisibility = visible => callback([{ isIntersecting: visible }])
+    }
+    observe() {}
+    disconnect() {}
+  })
+
+  try {
+    const { container, unmount } = render(<Hero videoSrc={['/first.mp4', '/second.mp4', '/third.mp4']} />)
+    const image = screen.getByRole('img', { name: 'Everydays Travel fleet of luxury coaches' })
+    const videos = () => [...container.querySelectorAll('video')].map(video => video.getAttribute('src'))
+
+    act(() => changeVisibility(true))
+    expect(image).toHaveAttribute('fetchpriority', 'high')
+    expect(videos()).toEqual([])
+
+    fireEvent.load(image)
+    expect(videos()).toEqual(['/first.mp4'])
+    fireEvent.ended(container.querySelector('video')!)
+    expect(videos()).toEqual(['/second.mp4'])
+    fireEvent.error(container.querySelector('video')!)
+    expect(videos()).toEqual(['/third.mp4'])
+
+    act(() => changeVisibility(false))
+    expect(videos()).toEqual([])
+    unmount()
+  } finally {
+    vi.unstubAllGlobals()
+  }
 })

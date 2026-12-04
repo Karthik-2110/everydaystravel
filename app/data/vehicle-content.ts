@@ -4,7 +4,7 @@ import {
   Bus, Snowflake, Usb, Volume2, Maximize2, Car,
 } from 'lucide-react'
 import type { ServiceContent } from './service-content'
-import { V_CLASS_IMAGES, V_CLASS_VIDEOS } from './fleet'
+import { V_CLASS_IMAGES, V_CLASS_VIDEO } from './fleet'
 
 /**
  * The persuasion copy for a fleet page, in the shape the service pages already
@@ -41,14 +41,6 @@ export type VehicleContent = ServiceContent
 
 const [V_EXTERIOR, V_CABIN_SEATS, V_FRONT_TRAYS, V_SIDE_TABLE, V_TWIN_TABLES] =
   V_CLASS_IMAGES
-
-/**
- * The clips, in gallery order: around the outside, up to the front, then
- * inside. Only the cabin one is placed in a band — the two bands are both
- * specification, and an exterior shot beside a list of seats and sockets
- * argues for the wrong thing.
- */
-const V_CLIP_CABIN = V_CLASS_VIDEOS[2]
 
 // ── Content ───────────────────────────────────────────────────────────────────
 
@@ -150,7 +142,7 @@ export const VEHICLE_CONTENT: Record<string, VehicleContent> = {
       ],
       image:    V_TWIN_TABLES,
       imageAlt: 'The cabin of an Everydays Travel V-Class',
-      video:    V_CLIP_CABIN,
+      video:    V_CLASS_VIDEO,
       ctas: [
         { label: 'Get a quote',    href: '/book',  primary: true },
         { label: 'View our fleet', href: '/fleet' },
@@ -254,7 +246,7 @@ export const VEHICLE_CONTENT: Record<string, VehicleContent> = {
       ],
       image:    V_FRONT_TRAYS,
       imageAlt: 'The cabin of an Everydays Travel 7-seater V-Class',
-      video:    V_CLIP_CABIN,
+      video:    V_CLASS_VIDEO,
       ctas: [
         { label: 'Get a quote',       href: '/book',  primary: true },
         { label: 'See the minibuses', href: '/fleet/luxury-minibuses' },
