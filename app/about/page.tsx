@@ -1,5 +1,5 @@
 import { COACH_PHOTO, MINIBUS_PHOTO, TOURISMO_PHOTO, TURAS_PHOTO } from '@/app/lib/fleet-media'
-import Image from 'next/image'
+import Image from '@/app/components/SiteImage'
 import {
   ShieldCheck, Globe, Clock, Sparkles,
   Handshake, HeartHandshake, Route, Gem, Compass, Lightbulb,

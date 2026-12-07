@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import Image from '@/app/components/SiteImage'
 import { notFound } from 'next/navigation'
 import Navbar from '../../components/Navbar'
 import Footer from '../../components/Footer'
@@ -30,8 +31,7 @@ export default async function ArticlePage({ params }: Props) {
     <div className="pb-10">
       <div className="max-w-[72ch]">
         <figure className="mb-8">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={BLOG_IMAGE} alt="An Everydays Travel vehicle, part of our group travel fleet" width={1600} height={1000} fetchPriority="high" className="w-full aspect-[16/9] object-cover" />
+          <Image src={BLOG_IMAGE} alt="An Everydays Travel vehicle, part of our group travel fleet" width={1600} height={1000} sizes="(max-width: 1023px) 90vw, 720px" loading="eager" fetchPriority="high" className="w-full aspect-[16/9] object-cover" />
           <figcaption className="mt-3 text-xs text-white/55">Everydays Travel fleet · Vehicle suitability is confirmed around your group and itinerary.</figcaption>
         </figure>
         <p className="text-sm text-white/60 mb-8">By Everydays Travel · <time dateTime={post.date}>29 October 2026</time></p>

@@ -1,6 +1,6 @@
 'use client'
 
-import Image from 'next/image'
+import Image from '@/app/components/SiteImage'
 import { Car, Bus, BusFront, Users } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import {

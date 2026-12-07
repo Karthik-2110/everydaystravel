@@ -1,6 +1,6 @@
 import { render, screen, fireEvent } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, it, expect, vi } from 'vitest'
+import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest'
 import React from 'react'
 import VehicleImageGallery from '@/app/components/VehicleImageGallery'
 import { V_CLASS_IMAGES } from '@/app/data/fleet'
@@ -50,6 +50,18 @@ const gallery = () =>
 const playing = (container: HTMLElement) => container.querySelector('video')
 
 describe('VehicleImageGallery', () => {
+  beforeEach(() => {
+    vi.stubGlobal('IntersectionObserver', class {
+      constructor(private callback: (entries: { isIntersecting: boolean }[]) => void) {}
+      observe() { this.callback([{ isIntersecting: true }]) }
+      disconnect() {}
+    })
+  })
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    vi.restoreAllMocks()
+    reduceMotion.mockReturnValue(false)
+  })
   it('navigates photos and clips with wrapping chevrons and stops automatic sequencing', () => {
     const { container } = gallery()
     fireEvent.click(screen.getByRole('button', { name: 'Next vehicle image' }))
@@ -132,13 +144,12 @@ describe('VehicleImageGallery', () => {
     expect(playing(container)).toHaveAttribute('src', CLIPS[1].src)
   })
 
-  it('leaves the sequence alone for anyone who asked for less motion', () => {
-    reduceMotion.mockReturnValueOnce(true)
+  it('shows the still until a visitor who prefers less motion chooses to play', () => {
+    reduceMotion.mockReturnValue(true)
     const { container } = gallery()
 
-    const clip = playing(container)!
-    expect(clip).toHaveAttribute('loop')
-    fireEvent.ended(clip)
+    expect(playing(container)).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: `Play ${NAME} video 1` }))
     expect(playing(container)).toHaveAttribute('src', CLIPS[0].src)
   })
 

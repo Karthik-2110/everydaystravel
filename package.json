@@ -4,7 +4,9 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "prebuild": "node scripts/prepare-image-previews.mjs",
     "build": "next build",
+    "postbuild": "node scripts/check-page-images.mjs",
     "start": "next start",
     "test": "vitest run",
     "test:watch": "vitest",

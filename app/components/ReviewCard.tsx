@@ -1,3 +1,4 @@
+import Image from '@/app/components/SiteImage'
 import type { Review } from '@/app/data/reviews'
 
 // The white review card used on the testimonials section and in the booking
@@ -57,9 +58,11 @@ export default function ReviewCard({ review }: { review: Review }) {
       </div>
 
       {/* ── Row 2: stars image ── */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
+      <Image
+        width={512}
+        height={96}
         src={STARS_IMG}
+        loading="lazy"
         alt="5 stars"
         className="h-[22px] w-auto self-start"
       />

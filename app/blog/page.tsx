@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import Image from '@/app/components/SiteImage'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import BlogHero, { BLOG_IMAGE } from '../components/BlogHero'
@@ -16,8 +17,7 @@ export default function BlogPage() {
       <h2 id="guides-title" className="text-xs uppercase tracking-[0.16em] text-white/60 border-b border-white/20 pb-4">Latest travel guides</h2>
       <article className="py-7 border-b border-white/20">
         <Link href={`/blog/${lead.slug}`} tabIndex={-1} aria-hidden="true">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={BLOG_IMAGE} alt="" width={1600} height={1000} fetchPriority="high" className="w-full aspect-[16/9] object-cover" />
+          <Image src={BLOG_IMAGE} alt="" width={1600} height={1000} sizes="(max-width: 1023px) 90vw, 720px" loading="eager" fetchPriority="high" className="w-full aspect-[16/9] object-cover" />
         </Link>
         <p className="mt-5 mb-3 text-xs uppercase tracking-widest text-[#EBBA6F]">Editor’s pick · {lead.category}</p>
         <h3 className="text-3xl sm:text-4xl leading-tight"><Link href={`/blog/${lead.slug}`} className="hover:text-[#EBBA6F]">{lead.title}</Link></h3>

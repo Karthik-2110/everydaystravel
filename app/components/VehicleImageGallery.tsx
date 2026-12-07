@@ -1,10 +1,11 @@
 'use client'
 
-import { useState } from 'react'
-import Image from 'next/image'
+import { useRef, useState } from 'react'
+import Image from '@/app/components/SiteImage'
 import { ChevronLeft, ChevronRight, Play } from 'lucide-react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import type { VehicleVideo } from '../data/fleet'
+import { useAutomaticVideo } from '@/hooks/use-automatic-video'
 
 interface Props {
   images:      string[]
@@ -40,6 +41,8 @@ export default function VehicleImageGallery({ images, videos, vehicleName }: Pro
    */
   const [sequencing, setSequencing] = useState(true)
   const reduceMotion = useReducedMotion()
+  const pane = useRef<HTMLDivElement>(null)
+  const autoPlayback = useAutomaticVideo(pane, Boolean(videos?.length))
 
   // `n` numbers each kind from one, so the labels read "video 2" and "image 2"
   // rather than taking their position in the combined strip.
@@ -52,9 +55,9 @@ export default function VehicleImageGallery({ images, videos, vehicleName }: Pro
   const current = slides[selected] ?? slides[0]
 
   // Auto-advance only while the sequence is running, and only around the
-  // clips, which sit at the head of the list. Reduced motion opts out of the
-  // hand-off entirely: the first clip just loops.
+  // clips, which sit at the head of the list.
   const autoAdvance = sequencing && !reduceMotion && clips.length > 1
+  const playVideo = current.kind === 'video' && (!sequencing || (autoPlayback && !reduceMotion))
 
   const take = (i: number) => {
     setSequencing(false)
@@ -71,10 +74,11 @@ export default function VehicleImageGallery({ images, videos, vehicleName }: Pro
           thumbnails take the same ratio, so the strip is the hero in
           miniature rather than a differently-cropped set of the same shots. */}
       <div
+        ref={pane}
         className="relative w-full rounded-2xl overflow-hidden"
         style={{ aspectRatio: '3/2', backgroundColor: FADE_GROUND }}
       >
-        <AnimatePresence mode="wait">
+        <AnimatePresence initial={false} mode="wait">
           <motion.div
             key={selected}
             initial={reduceMotion ? false : { opacity: 0 }}
@@ -83,7 +87,7 @@ export default function VehicleImageGallery({ images, videos, vehicleName }: Pro
             transition={{ duration: 0.35, ease: 'easeOut' }}
             className="absolute inset-0"
           >
-            {current.kind === 'video' ? (
+            {current.kind === 'video' && playVideo ? (
               /* No controls: the clip is a moving photograph, not something to
                  scrub. Muted is also what lets it autoplay at all — browsers
                  block unprompted playback with sound.
@@ -97,7 +101,7 @@ export default function VehicleImageGallery({ images, videos, vehicleName }: Pro
                 muted
                 loop={!autoAdvance}
                 playsInline
-                preload="metadata"
+                preload="none"
                 aria-label={`${vehicleName} video ${current.n}`}
                 onEnded={autoAdvance
                   ? () => setSelected((i) => (i + 1) % clips.length)
@@ -106,7 +110,7 @@ export default function VehicleImageGallery({ images, videos, vehicleName }: Pro
               />
             ) : (
               <Image
-                src={current.src}
+                src={current.kind === 'video' ? current.poster : current.src}
                 alt={vehicleName}
                 fill
                 loading="eager"
@@ -114,6 +118,15 @@ export default function VehicleImageGallery({ images, videos, vehicleName }: Pro
                 sizes="(max-width: 1023px) 86vw, 60vw"
                 className="object-cover"
               />
+            )}
+            {current.kind === 'video' && !playVideo && (
+              <button type="button" aria-label={`Play ${vehicleName} video ${current.n}`}
+                onClick={() => take(selected)}
+                className="absolute inset-0 grid place-items-center text-white">
+                <span className="grid size-12 place-items-center rounded-full bg-black/55 ring-1 ring-white/30">
+                  <Play size={20} fill="currentColor" aria-hidden />
+                </span>
+              </button>
             )}
           </motion.div>
         </AnimatePresence>

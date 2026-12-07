@@ -333,3 +333,15 @@ body:has(.quote-dock-modal) [data-slot="popover-content"] { z-index: 70; }
     scroll-behavior: smooth;
   }
 }
+
+/* Already-visible, cached photos keep their first paint. */
+@media (prefers-reduced-motion: no-preference) {
+  img[data-photo-reveal="true"] {
+    animation: photo-reveal 180ms ease-out;
+  }
+
+  @keyframes photo-reveal {
+    from { opacity: .75; }
+    to { opacity: 1; }
+  }
+}

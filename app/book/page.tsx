@@ -1,5 +1,5 @@
 import { MINIBUS_PHOTO } from '@/app/lib/fleet-media'
-import Image from 'next/image'
+import Image from '@/app/components/SiteImage'
 import { UserCheck, ShieldCheck, Clock } from 'lucide-react'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'

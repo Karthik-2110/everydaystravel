@@ -1,5 +1,5 @@
 import { COACH_PHOTO } from '@/app/lib/fleet-media'
-import Image from 'next/image'
+import Image from '@/app/components/SiteImage'
 import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
 import Navbar from '../components/Navbar'

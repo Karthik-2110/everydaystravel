@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import Image from 'next/image'
+import Image from '@/app/components/SiteImage'
 import { EXECUTIVE_COACHES, LUXURY_MINIBUSES } from '../data/fleet'
 import Navbar from '../components/Navbar'
 import ChristmasSnow from '../components/ChristmasSnow'

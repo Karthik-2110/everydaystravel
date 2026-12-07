@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import Image from 'next/image'
+import Image from '@/app/components/SiteImage'
 import Link from 'next/link'
 import { ArrowUpRight, ChevronLeft, ChevronRight, Play, X } from 'lucide-react'
 import { isFleetMediaUrl } from '../lib/fleet-media'
@@ -20,29 +20,6 @@ type GalleryCategory = { slug: string; label: string }
 const GALLERY_BATCH_SIZE = 12
 
 const controlClass = 'grid size-11 shrink-0 place-items-center rounded-full border border-white/25 bg-[#0C0F1C]/90 text-white hover:border-[#EBBA6F] hover:text-[#EBBA6F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EBBA6F]'
-
-function GalleryPreviewImage({ src, label }: { src: string; label: string }) {
-  const [delivery, setDelivery] = useState<'optimized' | 'original' | 'unavailable'>(
-    isFleetMediaUrl(src) ? 'optimized' : 'original',
-  )
-
-  if (delivery === 'unavailable') {
-    return <p role="status" className="absolute inset-0 grid place-items-center px-16 text-center text-sm text-white/70">This photo is currently unavailable.</p>
-  }
-
-  return (
-    <Image
-      src={src}
-      alt={label}
-      fill
-      unoptimized={delivery === 'original'}
-      loading="eager"
-      sizes="80vw"
-      className="object-contain"
-      onError={() => setDelivery(delivery === 'optimized' ? 'original' : 'unavailable')}
-    />
-  )
-}
 
 export default function GalleryGrid({ items, categories = [] }: { items: GalleryItem[]; categories?: GalleryCategory[] }) {
   const [filter, setFilter] = useState('')
@@ -120,7 +97,7 @@ export default function GalleryGrid({ items, categories = [] }: { items: Gallery
             <button type="button" aria-label="Close gallery" onClick={close} className={controlClass}><X size={21} aria-hidden /></button>
           </div>
           <div className="relative min-h-0 flex-1">
-            {active.kind === 'video' ? <video key={active.src} src={active.src} poster={active.poster} autoPlay muted controls playsInline preload="metadata" aria-label={active.label} className="h-full w-full object-contain" /> : <GalleryPreviewImage key={active.src} src={active.src} label={active.label} />}
+            {active.kind === 'video' ? <video key={active.src} src={active.src} poster={active.poster} autoPlay muted controls playsInline preload="metadata" aria-label={active.label} className="h-full w-full object-contain" /> : <Image key={active.src} src={active.src} alt={active.label} fill sizes="80vw" loading="eager" unoptimized={!isFleetMediaUrl(active.src)} unavailableMessage="This photo is currently unavailable." className="object-contain" />}
             {visibleItems.length > 1 && <>
               <button type="button" aria-label="Previous gallery item" onClick={() => move(-1)} className={`absolute left-2 top-1/2 -translate-y-1/2 sm:left-4 ${controlClass}`}><ChevronLeft size={24} aria-hidden /></button>
               <button type="button" aria-label="Next gallery item" onClick={() => move(1)} className={`absolute right-2 top-1/2 -translate-y-1/2 sm:right-4 ${controlClass}`}><ChevronRight size={24} aria-hidden /></button>

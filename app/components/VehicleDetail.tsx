@@ -1,4 +1,4 @@
-import Image from 'next/image'
+import Image from '@/app/components/SiteImage'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 import type { LucideIcon } from 'lucide-react'
@@ -220,7 +220,7 @@ export default function VehicleDetail({
                 aria-label="Rated 4.4 out of 5 on Trustpilot"
                 className="flex items-center gap-2.5 shrink-0"
               >
-                <img src={STARS_IMG} alt="" aria-hidden className="h-[18px] w-auto" />
+                <Image width={512} height={96} src={STARS_IMG} alt="" aria-hidden className="h-[18px] w-auto" />
                 <span className={RATING_TEXT} style={{ fontFamily: 'var(--font-ui)' }}>
                   4.4
                 </span>

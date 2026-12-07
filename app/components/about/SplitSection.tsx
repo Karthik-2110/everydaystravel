@@ -1,4 +1,4 @@
-import Image from 'next/image'
+import Image from '@/app/components/SiteImage'
 
 // A photo beside a block of prose. Two of these, mirrored, give the About page
 // its rhythm — set `reverse` to put the photo on the right.

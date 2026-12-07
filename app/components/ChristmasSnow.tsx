@@ -35,7 +35,7 @@ const pageSnow = makeSnowflakes(false)
 export function ChristmasLayer({ index, left, top }: { index: number; left: number; top: number }) {
   return (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={`/images/christmas/layer-${index}.svg`} alt="" className={styles.layer} style={{ left, top }} />
+    <img src={`/images/christmas/layer-${index}.svg`} alt="" fetchPriority="low" className={styles.layer} style={{ left, top }} />
   )
 }
 

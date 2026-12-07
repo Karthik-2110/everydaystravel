@@ -1,5 +1,5 @@
 import { COACH_PHOTO, FOOTER_VIDEO } from '@/app/lib/fleet-media'
-import Image from 'next/image'
+import Image from '@/app/components/SiteImage'
 import { Phone, Mail, Clock, MapPin, ArrowRight, ArrowUpRight } from 'lucide-react'
 import { WhatsAppIcon, InstagramIcon, FacebookIcon, LinkedInIcon, WHATSAPP_HREF, INSTAGRAM_HREF, FACEBOOK_HREF, LINKEDIN_HREF, SOCIAL_BRAND } from './icons/social'
 import SiteLink from './SiteLink'

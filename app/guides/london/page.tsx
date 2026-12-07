@@ -1,4 +1,4 @@
-import Image from 'next/image'
+import Image from '@/app/components/SiteImage'
 import Link from 'next/link'
 import { londonGuides, londonGuidePath } from '../../data/london-guides'
 import { createPageMetadata } from '../../lib/seo'

@@ -1,39 +1,11 @@
-'use client'
-
 import { COACH_PHOTO } from '@/app/lib/fleet-media'
 
-import { motion } from 'motion/react'
 import BackgroundMedia from './BackgroundMedia'
 import { Phone } from 'lucide-react'
 import HeroQuoteForm from './HeroQuoteForm'
 import TrustBar from './TrustBar'
 import { WhatsAppIcon, WHATSAPP_HREF, SOCIAL_BRAND } from './icons/social'
 import { PHONE, PHONE_HREF } from './contact/contact-details'
-
-// ── Animation helpers ───────────────────────────────────────────────────────
-
-const lineVariants = {
-  hidden: { opacity: 0, y: 36 },
-  visible: (i: number) => ({
-    opacity: 1,
-    y: 0,
-    transition: {
-      delay: 0.2 + i * 0.1,
-      duration: 0.85,
-      ease: [0.16, 1, 0.3, 1] as [number, number, number, number],
-    },
-  }),
-}
-
-const fadeUp = (delay: number): {
-  initial: { opacity: number; y: number }
-  animate: { opacity: number; y: number }
-  transition: { delay: number; duration: number; ease: [number, number, number, number] }
-} => ({
-  initial: { opacity: 0, y: 14 },
-  animate: { opacity: 1, y: 0 },
-  transition: { delay, duration: 0.7, ease: [0.16, 1, 0.3, 1] as [number, number, number, number] },
-})
 
 // ── Types ───────────────────────────────────────────────────────────────────
 
@@ -104,8 +76,7 @@ export default function Hero({
         <div className={inlineForm ? 'w-full lg:w-[62%] lg:min-w-[520px]' : 'max-w-[560px] lg:max-w-[660px]'}>
 
           {/* Badge pill */}
-          <motion.div
-            {...fadeUp(0.05)}
+          <div
             className="inline-flex items-center gap-2 px-4 py-2 mb-8 rounded-full bg-[#0C0F1C]/55 border border-white/15 backdrop-blur-sm"
           >
             <span
@@ -114,7 +85,7 @@ export default function Hero({
             >
               {badge}
             </span>
-          </motion.div>
+          </div>
 
           {inlineForm ? (
             /* Headline over the card. With the scrim gone the type carries its
@@ -124,21 +95,17 @@ export default function Hero({
                 className="mb-8 leading-[1.22] tracking-[-0.025em]"
                 style={{ fontFamily: 'var(--font-ui)', fontWeight: 600 }}
               >
-                {lines.map((line, i) => (
-                  <motion.span
+                {lines.map((line) => (
+                  <span
                     key={line.text}
                     className={[
                       'block text-[clamp(1.625rem,2.75vw,2.5rem)]',
                       line.accent ? 'text-[#EBBA6F]' : 'text-white',
                     ].join(' ')}
                     style={{ textShadow: '0 2px 24px rgba(6,8,16,0.75), 0 1px 4px rgba(6,8,16,0.5)' }}
-                    variants={lineVariants}
-                    initial="hidden"
-                    animate="visible"
-                    custom={i}
                   >
                     {line.text}
-                  </motion.span>
+                  </span>
                 ))}
               </h1>
               <div className="max-w-[480px]">
@@ -149,74 +116,60 @@ export default function Hero({
             /* Story block — replaces the large headline */
             <div className="mb-7 sm:mb-8 max-w-[640px]">
               <h1 className="sr-only">{lines.map((l) => l.text).join(' ')}</h1>
-              {story.map((para, i) => (
-                <motion.p
+              {story.map((para) => (
+                <p
                   key={para}
                   className="text-white/90 text-[18px] leading-[1.65] mb-4 last:mb-0 max-w-[56ch]"
                   style={{
                     fontFamily: 'var(--font-body)',
                     textShadow: '0 2px 18px rgba(6,8,16,0.85), 0 1px 3px rgba(6,8,16,0.6)',
                   }}
-                  variants={lineVariants}
-                  initial="hidden"
-                  animate="visible"
-                  custom={i}
                 >
                   {para}
-                </motion.p>
+                </p>
               ))}
               {storyCta && (
-                <motion.p
+                <p
                   className="mt-5 text-[#EBBA6F] text-[18px] leading-[1.65] font-semibold"
                   style={{ fontFamily: 'var(--font-body)', textShadow: '0 2px 18px rgba(6,8,16,0.85)' }}
-                  variants={lineVariants}
-                  initial="hidden"
-                  animate="visible"
-                  custom={story.length}
                 >
                   {storyCta}
-                </motion.p>
+                </p>
               )}
             </div>
           ) : (
-            /* Headline — staggered line-by-line entrance */
+            /* Headline */
             <h1
               className="mb-7 leading-[0.91] tracking-[-0.015em]"
               style={{ fontFamily: 'var(--font-display)', fontWeight: 500 }}
             >
-              {lines.map((line, i) => (
-                <motion.span
+              {lines.map((line) => (
+                <span
                   key={line.text}
                   className={[
                     'block text-[clamp(3rem,6.5vw,5.8rem)]',
                     line.accent ? 'text-[#EBBA6F]' : 'text-white',
                   ].join(' ')}
-                  variants={lineVariants}
-                  initial="hidden"
-                  animate="visible"
-                  custom={i}
                 >
                   {line.text}
-                </motion.span>
+                </span>
               ))}
             </h1>
           )}
 
           {/* Subtext */}
           {subtext && !inlineForm && (
-            <motion.p
-              {...fadeUp(0.6)}
+            <p
               className="text-white/70 text-[clamp(0.95rem,1.4vw,1.1rem)] leading-relaxed mb-5 max-w-[400px]"
               style={{ fontFamily: 'var(--font-body)' }}
             >
               {subtext}
-            </motion.p>
+            </p>
           )}
 
           {/* Call + WhatsApp */}
           {showContact && (
-            <motion.div
-              {...fadeUp(0.8)}
+            <div
               className={`flex flex-col sm:flex-row sm:items-center gap-3 ${inlineForm ? 'mt-6' : ''}`}
             >
               <a
@@ -238,7 +191,7 @@ export default function Hero({
                 <WhatsAppIcon size={18} />
                 WhatsApp us
               </a>
-            </motion.div>
+            </div>
           )}
 
         </div>

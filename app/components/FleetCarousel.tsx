@@ -1,7 +1,7 @@
 'use client'
 
 import { useRef, useState, useCallback } from 'react'
-import Image from 'next/image'
+import Image from '@/app/components/SiteImage'
 import Link from 'next/link'
 import { ArrowUpRight, ChevronLeft, ChevronRight } from 'lucide-react'
 import { FLEET_CATEGORIES } from '../data/fleet'
@@ -120,6 +120,7 @@ export default function FleetCarousel() {
             {/* Image */}
             <Image
               src={item.image}
+              fetchPriority="low"
               alt={item.name}
               fill
               sizes="(max-width: 640px) 82vw, (max-width: 1024px) 45vw, 29vw"

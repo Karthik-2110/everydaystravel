@@ -98,3 +98,44 @@ it('loads the hero photo before video and requests only the current clip while v
     vi.unstubAllGlobals()
   }
 })
+
+it('keeps the responsive still on a slow connection or with data saving enabled', () => {
+  const connection = Object.assign(new EventTarget(), { effectiveType: '3g', saveData: false })
+  Object.defineProperty(navigator, 'connection', { configurable: true, value: connection })
+  vi.stubGlobal('IntersectionObserver', class {
+    constructor(private callback: (entries: { isIntersecting: boolean }[]) => void) {}
+    observe() { this.callback([{ isIntersecting: true }]) }
+    disconnect() {}
+  })
+  try {
+    const { container } = render(<Hero videoSrc="/coach.mp4" />)
+    const poster = screen.getByRole('img', { name: 'Everydays Travel fleet of luxury coaches' })
+    expect(poster.parentElement?.querySelector('source')?.srcset).toContain('480w')
+    fireEvent.load(poster)
+    expect(container.querySelector('video')).toBeNull()
+    const change = (effectiveType: string, saveData: boolean) => act(() => {
+      Object.assign(connection, { effectiveType, saveData })
+      connection.dispatchEvent(new Event('change'))
+    })
+    change('4g', true)
+    expect(container.querySelector('video')).toBeNull()
+    change('4g', false)
+    expect(container.querySelector('video')).toHaveAttribute('src', '/coach.mp4')
+    change('2g', false)
+    expect(container.querySelector('video')).toBeNull()
+  } finally {
+    Reflect.deleteProperty(navigator, 'connection')
+    vi.unstubAllGlobals()
+  }
+})
+
+it('replaces a failed responsive hero crop with its source photo', () => {
+  render(<Hero />)
+  const name = 'Everydays Travel fleet of luxury coaches'
+  const poster = screen.getByRole('img', { name })
+  expect(poster.closest('picture')).toBeTruthy()
+  fireEvent.error(poster)
+  const backup = screen.getByRole('img', { name })
+  expect(backup.closest('picture')).toBeNull()
+  expect(backup.getAttribute('src')).toContain('img_9253')
+})

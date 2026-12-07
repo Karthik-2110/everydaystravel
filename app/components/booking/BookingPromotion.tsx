@@ -2,7 +2,7 @@
 
 import { MINIBUS_PHOTO, TOURISMO_PHOTO, TURAS_PHOTO } from '@/app/lib/fleet-media'
 
-import Image from 'next/image'
+import Image from '@/app/components/SiteImage'
 import { useEffect, useState } from 'react'
 
 const promotions = [

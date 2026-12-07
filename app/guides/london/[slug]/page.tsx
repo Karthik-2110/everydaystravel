@@ -1,4 +1,4 @@
-import Image from 'next/image'
+import Image from '@/app/components/SiteImage'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { londonGuidePath, londonGuides } from '../../../data/london-guides'

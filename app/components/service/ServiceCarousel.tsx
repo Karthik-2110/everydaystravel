@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import Image from 'next/image'
+import Image from '@/app/components/SiteImage'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import type { CarouselSlide } from '../../data/service-content'
@@ -33,7 +33,7 @@ export default function ServiceCarousel({ slides }: { slides: CarouselSlide[] })
         className="relative w-full rounded-2xl overflow-hidden bg-[#0D1221]"
         style={{ aspectRatio: '4/5' }}
       >
-        <AnimatePresence mode="wait">
+        <AnimatePresence initial={false} mode="wait">
           <motion.div
             key={index}
             initial={reduceMotion ? false : { opacity: 0 }}

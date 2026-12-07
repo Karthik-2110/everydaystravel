@@ -1,4 +1,4 @@
-import Image from 'next/image'
+import Image from '@/app/components/SiteImage'
 import Link from 'next/link'
 import { ArrowUpRight } from 'lucide-react'
 import { SERVICES } from './ServiceList'
@@ -68,6 +68,7 @@ function ServiceCard({ service }: { service: HomeService }) {
     >
       <Image
         src={service.image}
+        fetchPriority="low"
         alt={service.name}
         fill
         sizes="(max-width: 639px) 86vw, (max-width: 1023px) 43vw, 29vw"

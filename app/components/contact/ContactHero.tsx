@@ -3,7 +3,7 @@
 import { COACH_PHOTO, MINIBUS_PHOTO, TOURISMO_PHOTO, TURAS_PHOTO } from '@/app/lib/fleet-media'
 
 import { useState, useCallback } from 'react'
-import Image from 'next/image'
+import Image from '@/app/components/SiteImage'
 import Link from 'next/link'
 import { AnimatePresence, motion } from 'motion/react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
@@ -59,7 +59,7 @@ export default function ContactHero() {
         >
           {/* Photo */}
           <div className="relative aspect-[16/10] sm:aspect-[2/1] lg:aspect-[21/9]">
-            <AnimatePresence mode="wait">
+            <AnimatePresence initial={false} mode="wait">
               <motion.div
                 key={slide.src}
                 initial={{ opacity: 0 }}
@@ -93,7 +93,7 @@ export default function ContactHero() {
               Travel agency you can rely on
             </p>
 
-            <AnimatePresence mode="wait">
+            <AnimatePresence initial={false} mode="wait">
               <motion.h1
                 key={slide.caption}
                 initial={{ opacity: 0, y: 10 }}
