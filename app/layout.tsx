@@ -1,3 +1,4 @@
+import { previewDiagnostics } from './christmas/draw/previewDiagnostics'
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
@@ -66,6 +67,9 @@ export default function RootLayout({
         inter.variable,
       )}
     >
+      <head>
+        {process.env.NODE_ENV === 'development' && <script dangerouslySetInnerHTML={{ __html: previewDiagnostics }} />}
+      </head>
       <body className="min-h-full flex flex-col bg-[#0C0F1C] text-white">
         <script
           type="application/ld+json"

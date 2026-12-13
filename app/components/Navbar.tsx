@@ -38,6 +38,7 @@ interface NavItem {
 }
 
 interface NavbarProps {
+  showContactBar?: boolean
   ctaText?: string
   ctaHref?: string
   surfaceColor?: string
@@ -104,6 +105,7 @@ const NAV_ITEMS: NavItem[] = [
 const DESKTOP_ROW_CAP = 5
 
 export default function Navbar({
+  showContactBar = true,
   ctaText = 'Book your journey',
   ctaHref = '/book',
   surfaceColor,
@@ -148,7 +150,7 @@ export default function Navbar({
           : 'bg-transparent border-transparent',
       ].join(' ')}
     >
-      <ChristmasBanner quoteHref={pathname === '/christmas' ? '#christmas-quote' : undefined} />
+      {showContactBar && <ChristmasBanner quoteHref={pathname === '/christmas' ? '#christmas-quote' : undefined} />}
 
       {/* ── Top contact bar — solid, and only while the hero is still in view.
              Collapses to nothing once the page scrolls, leaving the nav alone.
@@ -156,7 +158,7 @@ export default function Navbar({
       <div
         className={[
           'hidden lg:block overflow-hidden bg-[var(--navbar-surface,#0C0F1C)] transition-[height,opacity] duration-300',
-          scrolled
+          scrolled || !showContactBar
             ? 'h-0 opacity-0 invisible'
             : 'h-12 opacity-100 border-b border-white/[0.07]',
         ].join(' ')}

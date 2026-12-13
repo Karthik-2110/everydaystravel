@@ -1,3 +1,4 @@
+import ChristmasPaper from './components/ChristmasPaper'
 import { FOOTER_VIDEO, HERO_VIDEO, SECOND_HERO_VIDEO } from './lib/fleet-media'
 import LandingContent from './components/LandingContent'
 import Navbar from './components/Navbar'
@@ -22,6 +23,7 @@ export default function Home() {
         subtext="Private coach and minibus hire with professional drivers across London and Surrey. From airport transfers and school trips to corporate events and days out, choose a vehicle for your group and itinerary."
         inlineForm
       />
+      <ChristmasPaper />
       <HomeServices />
       <FleetCarousel />
       <LandingContent page="home" />

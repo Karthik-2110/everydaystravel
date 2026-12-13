@@ -1,0 +1,241 @@
+'use client'
+
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { project, publishableKey } from './project'
+import styles from './draw.module.css'
+
+type Board = { name: string | null; held: number[]; remaining: number; allowance: number; taken: number[]; mine: number[]; problem: string | null }
+
+export default function SeatPicker({ configured, children, intro }: { configured: boolean; children: ReactNode; intro?: ReactNode }) {
+  const rail = useRef<HTMLDivElement>(null)
+  const glowTimer = useRef<number | undefined>(undefined)
+  const limitTimer = useRef<number | undefined>(undefined)
+  const [limitTip, setLimitTip] = useState<{ seat: number; offset: number; below: boolean }>()
+  useEffect(() => () => {
+    window.clearTimeout(glowTimer.current)
+    window.clearTimeout(limitTimer.current)
+  }, [])
+
+  function showLimit(button: HTMLButtonElement, seat: number) {
+    const rect = button.getBoundingClientRect()
+    const center = rect.left + rect.width / 2
+    const inset = 120
+    const offset = Math.min(window.innerWidth - inset, Math.max(inset, center)) - center
+    setLimitTip({ seat, offset, below: rect.top < 160 })
+    window.clearTimeout(limitTimer.current)
+    limitTimer.current = window.setTimeout(() => setLimitTip(undefined), 2200)
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+    button.animate?.([0, -5, 5, -4, 4, -2, 2, 0].map(x => ({
+      transform: `translateX(${x}px)`, easing: 'ease-in-out',
+    })), 330)
+  }
+  const [highlight, setHighlight] = useState<number>()
+  const [id, setId] = useState('')
+  const [board, setBoard] = useState<Board>()
+  const [selected, setSelected] = useState<number[]>([])
+  const [busy, setBusy] = useState(false)
+  const [notice, setNotice] = useState('')
+
+  const [seconds, setSeconds] = useState(0)
+  const [saving, setSaving] = useState(false)
+  const deadline = useRef(0)
+  const pending = useRef<Promise<void>>(Promise.resolve())
+  const version = useRef(0)
+  const refreshing = useRef(false)
+  const [warning, setWarning] = useState('')
+  const playing = !!board && !board.mine.length
+  const demo = process.env.NODE_ENV === 'development' && /^DEMO(2|20)$/i.test(id)
+
+  const load = useCallback((seats?: number[], finish = false, refresh = false) => {
+    if (refresh && refreshing.current) return
+    if (refresh) refreshing.current = true
+    else {
+      setLimitTip(undefined)
+      setNotice('')
+      if (!seats || finish) setBusy(true)
+      if (seats) setSaving(true)
+    }
+    const seq = refresh ? version.current : ++version.current
+    pending.current = pending.current.then(async () => {
+      if (seq !== version.current) return
+      try {
+        const response = await fetch('/api/christmas-draw', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id, seats, finish }), signal: AbortSignal.timeout(11000),
+        })
+        if (seq !== version.current) return
+        if (!response.ok) {
+          if ([400,403,410,429].includes(response.status)) {
+            setBoard(undefined)
+            setSelected([])
+            setNotice(response.status === 410 ? 'Entries have closed.' : response.status === 429 ? 'Please wait a minute before trying again.' : 'Please check your invitation ID.')
+            return
+          }
+          throw new Error('Unavailable')
+        }
+        const data: Board = await response.json()
+        if (seq !== version.current) return
+        const expired = deadline.current && !data.held.length && !data.mine.length && !seats
+        deadline.current = data.remaining ? Date.now() + data.remaining * 1000 : 0
+        setSeconds(data.remaining)
+        setBoard(data)
+        setSelected(data.held)
+        setWarning('')
+        if (data.problem === 'conflict') setNotice('Someone else picked that seat. Please review your choices.')
+        else if (data.problem || expired) setNotice('Your hold ended. Please choose your seats again.')
+      } catch {
+        if (seq === version.current) setWarning(refresh || seats ? 'Reconnecting… Your seats are not yet verified.' : 'Unable to connect. Please try again.')
+      } finally {
+        if (seq === version.current && !refresh) {
+          setBusy(false)
+          setSaving(false)
+        }
+      }
+    }).finally(() => { if (refresh) refreshing.current = false })
+  }, [id])
+
+  useEffect(() => {
+    if (!playing) return
+    const sync = () => load(undefined, false, true)
+    const poll = window.setInterval(sync, demo ? 2000 : 5000)
+    const tick = window.setInterval(() => {
+      if (!deadline.current) return
+      const left = Math.max(0, Math.ceil((deadline.current - Date.now()) / 1000))
+      setSeconds(left)
+      if (!left) sync()
+    }, 1000)
+    window.addEventListener('focus', sync)
+    let disconnect: (() => void) | undefined
+    let stopped = false
+    if (!demo) {
+      import('@supabase/realtime-js').then(({ RealtimeClient }) => {
+        if (stopped) return
+        const client = new RealtimeClient(`wss://${project}/realtime/v1`, { params: { apikey: publishableKey } })
+        disconnect = () => { void client.disconnect().catch(() => {}) }
+        client.channel('draw-changes').on('postgres_changes', {
+          event: 'UPDATE', schema: 'public', table: 'draw_signal',
+        }, sync).subscribe(status => { if (status === 'SUBSCRIBED') sync() })
+      }).catch(() => { /* Polling remains active when WebSockets are unavailable. */ })
+    }
+    return () => {
+      stopped = true
+      disconnect?.()
+      window.clearInterval(tick)
+      window.clearInterval(poll)
+      window.removeEventListener('focus', sync)
+    }
+  }, [playing, demo, load])
+
+  const preview = process.env.NODE_ENV === 'development'
+  const closed = !configured && !preview
+  const chosen = board?.mine.length ? board.mine : selected
+  const selectedCoaches = new Set(chosen.map(n => Math.floor((n - 1) / 50)))
+  const availability = Array<number>(10).fill(50)
+  for (const seat of [...(board?.taken ?? []), ...chosen]) {
+    availability[Math.floor((seat - 1) / 50)]--
+  }
+  return (
+    <section className={styles.picker} aria-label="Draw entry">
+      {!board ? (
+        <>
+          {intro}
+          <form onSubmit={e => { e.preventDefault(); void load() }} className={styles.entry}>
+            <label htmlFor="invite" className="sr-only">Invitation ID</label>
+            <input id="invite" type="text" placeholder="Enter your invitation ID" autoComplete="off"
+              spellCheck={false} required maxLength={64} value={id} disabled={busy || closed}
+              onChange={e => { setWarning(''); setId(e.target.value); setNotice('') }} />
+            <button className={styles.gold} disabled={busy || closed}>{busy ? 'Checking…' : 'Enter the draw'}</button>
+          </form>
+          {preview && <p className="mt-3 text-sm text-white/70">Local preview · Try DEMO20 or DEMO2</p>}
+          <p role="status" className="mt-3 text-[#ffda99]">{closed ? 'Entries haven’t opened yet.' : warning || notice}</p>
+          {children}
+        </>
+      ) : (
+        <>
+          <header className={styles.letter}>
+            <h1>Dear {board.name || 'friend'},</h1>
+            <p>Every time you’ve trusted us to get your people where they need to be, you’ve given our team a reason to be proud. This Christmas, we’d love to give a little back. Thank you for choosing Everydays Travel.</p>
+            <p>With warmest wishes, <i>Thaya</i></p>
+          </header>
+          <nav className={styles.chips} aria-label="Jump to coach">
+            {availability.map((count, index) => (
+              <button key={index} data-selected={selectedCoaches.has(index)}
+                aria-label={`Coach ${index + 1} ${count} ${count === 1 ? 'seat' : 'seats'} available${selectedCoaches.has(index) ? ', contains your seats' : ''}`}
+                onClick={() => {
+                  window.clearTimeout(glowTimer.current)
+                  setLimitTip(undefined)
+                  setHighlight(index)
+                  glowTimer.current = window.setTimeout(() => setHighlight(undefined), 1400)
+                  const track = rail.current
+                  if (!track) return
+                  const left = track.children[index].getBoundingClientRect().left - track.children[0].getBoundingClientRect().left
+                  track.scrollTo({ left })
+                }}>
+                Coach {index + 1}
+                <span>{count} {count === 1 ? 'seat' : 'seats'} available</span>
+              </button>
+            ))}
+          </nav>
+          <div ref={rail} className={styles.rail}>
+            {Array.from({ length: 10 }, (_, index) => (
+              <fieldset key={index} className={styles.coach} data-highlight={highlight === index} disabled={busy || !!board.mine.length}>
+                <legend>Coach {index + 1}</legend>
+                <div className={styles.cabin} />
+                <div className={styles.deck}>
+                {Array.from({ length: 50 }, (_, column) => {
+                  const number = index * 50 + column + 1
+                  const active = chosen.includes(number)
+                  const taken = board.taken.includes(number)
+                  return (
+                    <button key={number} className={styles.seat} aria-pressed={active}
+                      aria-label={'Seat ' + number + (taken ? ', taken' : '')}
+                      disabled={taken}
+                      aria-describedby={limitTip?.seat === number ? 'seat-limit' : undefined}
+                      onKeyDown={e => { if (e.key === 'Escape') setLimitTip(undefined) }}
+                      data-taken={taken}
+                      onClick={e => {
+                        if (!active && chosen.length >= board.allowance) {
+                          showLimit(e.currentTarget, number)
+                          return
+                        }
+                        setLimitTip(undefined)
+                        const next = active ? chosen.filter(n => n !== number) : [...chosen, number]
+                        setSelected(next)
+                        load(next)
+                      }}>
+                      {number}
+                      {limitTip?.seat === number && (
+                        <span role="tooltip" id="seat-limit" className={styles.limitTip}
+                          data-below={limitTip.below} style={{ marginLeft: limitTip.offset }}>
+                          You have selected {chosen.length}/{board.allowance} seats
+                        </span>
+                      )}
+                    </button>
+                  )
+                })}
+                </div>
+              </fieldset>
+            ))}
+          </div>
+          <a className={styles.terms} href="/christmas/draw/terms" target="_blank" rel="noopener noreferrer">
+            By confirming your seats, you agree to the Christmas Coach Draw terms and conditions.
+          </a>
+          <div className={styles.dock}>
+            {(warning || notice) && <p role="status">{warning || notice}</p>}
+            {board.mine.length ? <p role="status">Your entry is confirmed</p> : (
+              <div className={styles.controls}>
+                <span role="timer" aria-label="Time left to confirm">
+                  {seconds ? [Math.floor(seconds / 60), seconds % 60].map(n => String(n).padStart(2, '0')).join(':') : saving ? 'Holding…' : '10 min hold'}
+                </span>
+                <button className={styles.gold} disabled={busy || saving || !!warning || !seconds || chosen.length !== board.allowance}
+                  onClick={() => load(selected, true)}>
+                  {busy ? 'Confirming…' : 'Confirm Seats'} <span>{chosen.length}/{board.allowance}</span>
+                </button>
+              </div>
+            )}
+          </div>
+        </>
+      )}
+    </section>
+  )
+}

@@ -1,0 +1,91 @@
+import { expect, it, vi } from 'vitest'
+import { act, waitFor, render, screen, fireEvent } from '@testing-library/react'
+import SeatPicker from '../app/christmas/draw/SeatPicker'
+import { POST } from '../app/api/christmas-draw/route'
+
+it('maps all 500 coach seats and locks confirmed seats across invitations', async () => {
+  vi.stubEnv('NODE_ENV', 'development')
+  vi.stubEnv('DRAW_SUPABASE_SECRET_KEY', '')
+  vi.stubGlobal('fetch', (url: string, options: RequestInit) => POST(new Request('http://localhost' + url, options)))
+  try {
+    const mount = () => render(<SeatPicker configured={false}>Rules</SeatPicker>)
+    const firstView = mount()
+    function play(id: string) {
+      fireEvent.change(screen.getByLabelText('Invitation ID'), { target: { value: id } })
+      fireEvent.click(screen.getByText('Enter the draw'))
+    }
+    play('DEMO2')
+    await screen.findByText('500')
+    expect(screen.getAllByText('50 seats available')).toHaveLength(10)
+    const coach = screen.getByRole('group', { name: 'Coach 3' })
+    const track = coach.parentElement!
+    track.scrollTo = vi.fn()
+    vi.spyOn(coach, 'getBoundingClientRect').mockReturnValue(new DOMRect(736, 220, 344, 1100))
+    vi.useFakeTimers()
+    fireEvent.click(screen.getByRole('button', { name: /^Coach 3/ }))
+    expect(track.scrollTo).toHaveBeenCalledWith({ left: 736 })
+    expect(coach).toHaveAttribute('data-highlight', 'true')
+    act(() => vi.advanceTimersByTime(1500))
+    expect(coach).toHaveAttribute('data-highlight', 'false')
+    vi.useRealTimers()
+    const seats = screen.getAllByRole('button', { name: /^Seat \d+$/ })
+    expect(seats.map(seat => seat.textContent)).toEqual(Array.from({ length: 500 }, (_, i) => String(i + 1)))
+    expect(screen.getByText('50')).toBeEnabled()
+    expect(screen.getByText('51')).toBeEnabled()
+    fireEvent.click(screen.getByText('500'))
+    fireEvent.click(screen.getByText('1'))
+    expect(screen.getAllByText('49 seats available')).toHaveLength(2)
+    const first = screen.getByRole('button', { name: /^Coach 1 49/ })
+    expect(first).toHaveAttribute('data-selected', 'true')
+    expect(screen.getByRole('button', { name: /^Coach 10/ })).toHaveAttribute('data-selected', 'true')
+    fireEvent.click(screen.getByText('1'))
+    expect(first).toHaveAttribute('data-selected', 'false')
+    fireEvent.click(screen.getByText('1'))
+    const extra = screen.getByText('255')
+    extra.animate = vi.fn()
+    fireEvent.click(extra)
+    expect(extra.animate).toHaveBeenCalledOnce()
+    expect(extra).toHaveAttribute('aria-pressed', 'false')
+    expect(screen.getByRole('tooltip')).toHaveTextContent('You have selected 2/2 seats')
+    const confirm = screen.getByRole('button', { name: /Confirm Seats/ })
+    await waitFor(() => expect(confirm).toBeEnabled())
+    fireEvent.click(confirm)
+    await screen.findByText('Your entry is confirmed')
+    firstView.unmount()
+    mount()
+    play('DEMO20')
+    await screen.findByText('0/20')
+    expect(screen.getAllByText('49 seats available')).toHaveLength(2)
+    expect(screen.getByText('500')).toBeDisabled()
+    expect(screen.getByText('1')).toBeDisabled()
+    expect(screen.getByText('255')).toBeEnabled()
+    for (let n = 2; n <= 21; n++) fireEvent.click(screen.getByText(String(n)))
+    fireEvent.click(screen.getByText('22'))
+    expect(screen.getByRole('tooltip')).toHaveTextContent('You have selected 20/20 seats')
+    fireEvent.click(screen.getByText('2'))
+    expect(screen.queryByRole('tooltip')).toBeNull()
+    fireEvent.click(screen.getByText('22'))
+    expect(screen.getByText('22')).toHaveAttribute('aria-pressed', 'true')
+    await waitFor(() => expect(screen.getByText('20/20').closest('button')).toBeEnabled())
+  } finally {
+    vi.useRealTimers()
+    vi.unstubAllGlobals()
+    vi.unstubAllEnvs()
+  }
+})
+
+it('keeps the invitation form usable after a failed request', async () => {
+  vi.stubGlobal('fetch', vi.fn().mockRejectedValueOnce(new TypeError('Failed to fetch'))
+    .mockResolvedValueOnce(Response.json({ name: 'Jo', allowance: 2, taken: [], mine: [], held: [], remaining: 0 })))
+  try {
+    const view = render(<SeatPicker configured>Rules</SeatPicker>)
+    fireEvent.change(view.getByLabelText('Invitation ID'), { target: { value: 'DEMO2' } })
+    fireEvent.click(view.getByText('Enter the draw'))
+    await view.findByText('Unable to connect. Please try again.')
+    expect(view.getByLabelText('Invitation ID')).toHaveValue('DEMO2')
+    fireEvent.click(view.getByText('Enter the draw'))
+    await view.findByText('Dear Jo,')
+  } finally {
+    vi.unstubAllGlobals()
+  }
+})
