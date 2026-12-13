@@ -49,23 +49,11 @@ vi.mock('@/app/components/DatePickerField', () => ({
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
 /** Fill every required field so submit is expected to succeed. */
-// Pickup time is a clock dial now: open it, tap round the face, apply. Picking
-// an hour swaps the dial over to minutes on its own.
-function pickTime(id: string, hour: number, minute: number, period: string) {
-  fireEvent.click(document.getElementById(id) as HTMLElement)
-  const panel = screen.getByRole('dialog')
-  for (const [field, value] of [['Hour', String(hour)], ['Minute', String(minute).padStart(2, '0')], ['AM/PM', period]]) {
-    fireEvent.click(within(panel).getByRole('combobox', { name: field }))
-    fireEvent.click(screen.getByRole('option', { name: value }))
-  }
-  fireEvent.click(within(panel).getByRole('button', { name: /apply/i }))
-}
-
 function fillJourney(passengerCount = '67') {
   fireEvent.change(screen.getByLabelText('Pickup Location'), { target: { value: 'Heathrow Airport' } })
   fireEvent.change(screen.getByLabelText('Destination'), { target: { value: 'Central London' } })
   fireEvent.change(document.getElementById('bk-date')!, { target: { value: '2026-09-01' } })
-  pickTime('bk-time', 9, 0, 'AM')
+  fireEvent.change(document.getElementById('bk-time')!, { target: { value: '09:00' } })
   fireEvent.change(screen.getByLabelText(/passenger count/i), { target: { value: passengerCount } })
   fireEvent.change(screen.getByLabelText('Journey Type'), { target: { value: 'Airport Transfers' } })
 }

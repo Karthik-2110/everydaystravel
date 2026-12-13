@@ -24,21 +24,8 @@ export const metadata: Metadata = {
     google: 'eyMW9ia0hbk1XVGSi2Ziu6cMwuep94yi-CiRCKsFtTU',
     other: { 'facebook-domain-verification': 'fz02hpwdmd6v4bwjovvbmw94acx3uu' },
   },
-  title: "Coach Hire London & Minibus Hire with Driver | Everydays Travel",
+  title: "Coach & Minibus Hire with a Driver in London | Everydays Travel",
   description: "Coach and minibus hire with a driver in London and Surrey. Explore 7 to 55-seat group vehicles for schools, corporate events, weddings and airport transfers. Request a quote.",
-  keywords: [
-    'Everydays Travel',
-    'Everydays Luxury Travel',
-    'coach hire Sunbury-on-Thames',
-    'minibus hire Richmond',
-    'minibus hire Hampton',
-    'Surrey coach operators',
-    'luxury minibus hire with driver',
-    'large coach hire London',
-    'wedding coach hire London',
-    'airport transfers London',
-    'guided London tours',
-  ],
   alternates: {
     canonical: '/',
     languages: { 'en-GB': '/', 'x-default': '/' },
@@ -49,8 +36,8 @@ export const metadata: Metadata = {
     locale: 'en_GB',
     url: '/',
     siteName: 'Everydays Travel',
-    title: 'Coach Hire London & Minibus Hire with Driver | Everydays Travel',
-    description: 'Luxury coach, minibus and chauffeur-driven travel across London, Surrey, the UK and Europe.',
+    title: 'Coach & Minibus Hire with a Driver in London | Everydays Travel',
+    description: 'Compare minibuses and 35 to 55-seat coaches with a driver for airport transfers, school trips and events across London and Surrey.',
   },
 };
 
@@ -61,7 +48,7 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="en"
+      lang="en-GB"
       className={cn(
         "h-full antialiased",
         inter.variable,

@@ -89,7 +89,7 @@ const COACH_55_IMAGES = photos('55-seater-neoplan-tourliner', [
 export const CHAUFFEUR_CARS: Vehicle[] = [
   {
     slug:        'lamborghini-huracan',
-    name:        'Lamborghini Huracán',
+    name:        'Lamborghini Huracán 2-Seater Supercar',
     badge:       'Supercar',
     image:       VEHICLE_PLACEHOLDER,
     seats:       '1–2 Passengers',
@@ -100,7 +100,7 @@ export const CHAUFFEUR_CARS: Vehicle[] = [
   },
   {
     slug:        'bmw-x7',
-    name:        'BMW X7',
+    name:        'BMW X7 6-Seater Luxury SUV',
     badge:       'Luxury SUV',
     image:       VEHICLE_PLACEHOLDER,
     seats:       '1–6 Passengers',
@@ -111,7 +111,7 @@ export const CHAUFFEUR_CARS: Vehicle[] = [
   },
   {
     slug:        'mercedes-s-class',
-    name:        'Mercedes-Benz S-Class Executive',
+    name:        'Mercedes-Benz S-Class Executive Saloon',
     badge:       'Executive',
     image:       VEHICLE_PLACEHOLDER,
     seats:       '1–2 Passengers',
@@ -122,7 +122,7 @@ export const CHAUFFEUR_CARS: Vehicle[] = [
   },
   {
     slug:        'mercedes-v-class',
-    name:        'Mercedes-Benz V-Class Executive',
+    name:        'Mercedes-Benz V-Class 6-Seater Executive MPV',
     badge:       'Executive MPV',
     image:       V_CLASS_IMAGES[0],
     images:      V_CLASS_IMAGES,
@@ -138,7 +138,7 @@ export const CHAUFFEUR_CARS: Vehicle[] = [
 export const LUXURY_MINIBUSES: Vehicle[] = [
   {
     slug:        '7-seater-mpv-v-class',
-    name:        '7-Seater MPV V-Class',
+    name:        'Mercedes-Benz V-Class 7-Seater Luxury MPV',
     badge:       'MPV',
     image:       V_CLASS_IMAGES[0],
     images:      V_CLASS_IMAGES,
@@ -150,7 +150,7 @@ export const LUXURY_MINIBUSES: Vehicle[] = [
   },
   {
     slug:        '16-seater-minibus',
-    name:        '16-Seater Luxury Minibus',
+    name:        'Mercedes-Benz 16-Seater Luxury Minibus',
     badge:       'Minibus',
     image:       MINIBUS_16_IMAGES[0],
     images:      MINIBUS_16_IMAGES,
@@ -162,7 +162,7 @@ export const LUXURY_MINIBUSES: Vehicle[] = [
   },
   {
     slug:        '16-seater-vip-sprinter',
-    name:        '16-Seater VIP Minibus',
+    name:        'Mercedes-Benz Sprinter 16-Seater VIP Minibus',
     badge:       'VIP',
     image:       VIP_MINIBUS_16_IMAGES[0],
     images:      VIP_MINIBUS_16_IMAGES,
@@ -178,7 +178,7 @@ export const LUXURY_MINIBUSES: Vehicle[] = [
   },
   {
     slug:        '19-seater-minibus',
-    name:        '19-Seater Minibus',
+    name:        'Mercedes-Benz 19-Seater Luxury Minibus',
     badge:       'Minibus',
     image:       VEHICLE_PLACEHOLDER,
     seats:       'Up to 19 Passengers',
@@ -192,7 +192,7 @@ export const LUXURY_MINIBUSES: Vehicle[] = [
 export const EXECUTIVE_COACHES: Vehicle[] = [
   {
     slug:        '35-seater-turas-midi',
-    name:        '35-Seater Turas Midi coach',
+    name:        'Turas 35-Seater Luxury Midi Coach',
     badge:       'Midi Coach',
     image:       TURAS_35_IMAGES[0],
     images:      TURAS_35_IMAGES,
@@ -204,7 +204,7 @@ export const EXECUTIVE_COACHES: Vehicle[] = [
   },
   {
     slug:        '49-seater-mercedes-turismo',
-    name:        '49-Seater Mercedes Turismo',
+    name:        'Mercedes-Benz Tourismo 49-Seater Luxury Coach',
     badge:       'Coach',
     image:       COACH_49_IMAGES[0],
     images:      COACH_49_IMAGES,
@@ -216,7 +216,7 @@ export const EXECUTIVE_COACHES: Vehicle[] = [
   },
   {
     slug:        '53-seater-coach',
-    name:        '53-Seater Mercedes Turismo',
+    name:        'Mercedes-Benz Tourismo 53-Seater Luxury Coach',
     badge:       'Coach',
     image:       COACH_53_IMAGES[0],
     images:      COACH_53_IMAGES,
@@ -228,7 +228,7 @@ export const EXECUTIVE_COACHES: Vehicle[] = [
   },
   {
     slug:        '55-seater-neoplan-tourliner',
-    name:        '55-Seater Neoplan Tourliner',
+    name:        'Neoplan Tourliner 55-Seater Luxury Coach',
     badge:       'Coach',
     image:       COACH_55_IMAGES[0],
     images:      COACH_55_IMAGES,

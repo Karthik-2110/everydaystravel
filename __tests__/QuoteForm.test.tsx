@@ -144,8 +144,7 @@ describe('QuoteForm', () => {
       fireEvent.click(days[days.length - 1])
     })
 
-    fireEvent.click(document.getElementById('pickup-time') as HTMLElement)
-    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: /apply/i }))
+    fireEvent.change(document.getElementById('pickup-time')!, { target: { value: '09:00' } })
     fireEvent.click(screen.getByRole('button', { name: /add return trip information/i }))
     expect(screen.getByRole('button', { name: 'Add Return trip' })).toHaveAttribute('aria-pressed', 'true')
     expect(document.getElementById('return-date')).toBeVisible()

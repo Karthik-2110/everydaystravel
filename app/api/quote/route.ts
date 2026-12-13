@@ -19,6 +19,7 @@ function vehicleNameFromSlug(slug: string): string {
 // Extra rows the /book page sends. Omitted entirely when empty, so the shorter
 // hero/vehicle forms keep producing the same email they always have.
 const EXTRA_FIELDS: [key: string, label: string][] = [
+  ['promoCode',        'Promo code'],
   ['serviceType',     'Journey type'],
   ['eventType',       'Event type'],
   ['company',         'Company'],
@@ -44,6 +45,12 @@ export async function POST(request: Request) {
   }
   const verification = await verifyHuman(body.turnstileToken, 'quote')
   if (verification) return NextResponse.json({ error: verification.error }, { status: verification.status })
+  if (body.promoCode !== undefined) {
+    if (typeof body.promoCode !== 'string' || body.promoCode.trim().length > 64) {
+      return NextResponse.json({ error: 'Enter a promo code of up to 64 characters.' }, { status: 400 })
+    }
+    body.promoCode = body.promoCode.trim()
+  }
   const { vehicle, journeyType, pickup, destination, passengers, travelDate, pickupTime, returnDate, returnTime, email, phone, fullName, extraStops } = body
   const vehicleName = vehicle ? vehicleNameFromSlug(vehicle) : null
 

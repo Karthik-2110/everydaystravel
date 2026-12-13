@@ -1,5 +1,4 @@
 import type { NextConfig } from "next";
-import { FLEET_MEDIA_HOST } from './app/lib/fleet-media';
 
 const nextConfig: NextConfig = {
   experimental: { agentUpgrade: "security" },
@@ -13,9 +12,6 @@ const nextConfig: NextConfig = {
   },
   images: {
     deviceSizes: [480, 640, 800, 960, 1200, 1600, 1920],
-    remotePatterns: [
-      { protocol: 'https', hostname: FLEET_MEDIA_HOST, pathname: '/**', search: '' },
-    ],
   },
   async headers() {
     return [{

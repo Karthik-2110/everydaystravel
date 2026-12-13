@@ -1,23 +1,23 @@
 'use client'
 
-import { MINIBUS_PHOTO, TOURISMO_PHOTO, TURAS_PHOTO } from '@/app/lib/fleet-media'
+import { fleetMediaUrl } from '@/app/lib/fleet-media'
 
 import Image from '@/app/components/SiteImage'
 import { useEffect, useState } from 'react'
 
 const promotions = [
   {
-    image: TURAS_PHOTO,
+    image: fleetMediaUrl('35-seater-turas-midi/IMG_9654.JPG'),
     title: 'Luxury coach and minibus hire',
     description: 'Travel together in comfort with a professional driver and a vehicle suited to your group.',
   },
   {
-    image: TOURISMO_PHOTO,
+    image: fleetMediaUrl('49-seater-mercedes-turismo/IMG_9832.jpg'),
     title: 'Airport transfers for groups',
     description: 'From Heathrow pickups to departures across London, we’ll help plan the journey around your flight.',
   },
   {
-    image: MINIBUS_PHOTO,
+    image: fleetMediaUrl('7-seater-mpv-v-class/IMG_8972.JPG'),
     title: 'Wedding and event transport',
     description: 'Bring your guests together with transport planned around your venue and timings.',
   },

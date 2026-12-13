@@ -86,7 +86,16 @@ it('loads the hero photo before video and requests only the current clip while v
 
     fireEvent.load(image)
     expect(videos()).toEqual(['/first.mp4'])
-    fireEvent.ended(container.querySelector('video')!)
+    const first = container.querySelector('video')!
+    Object.defineProperty(first, 'duration', { value: 10 })
+    fireEvent.playing(first)
+    first.currentTime = 8
+    fireEvent.timeUpdate(first)
+    expect(videos()).toEqual(['/first.mp4', '/second.mp4'])
+    const second = container.querySelectorAll('video')[1]
+    fireEvent.ended(first)
+    expect(first).toHaveClass('opacity-100')
+    fireEvent.playing(second)
     expect(videos()).toEqual(['/second.mp4'])
     fireEvent.error(container.querySelector('video')!)
     expect(videos()).toEqual(['/third.mp4'])

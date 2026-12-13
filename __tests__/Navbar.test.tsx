@@ -149,14 +149,14 @@ describe('Navbar — Our Fleet menu', () => {
     const drawer = screen.getByTestId('mobile-nav')
 
     // Vehicles stay hidden until both levels are expanded.
-    expect(within(drawer).queryByText('55-Seater Neoplan Tourliner')).not.toBeInTheDocument()
+    expect(within(drawer).queryByText('Neoplan Tourliner 55-Seater Luxury Coach')).not.toBeInTheDocument()
 
     fireEvent.click(within(drawer).getByRole('button', { name: /toggle our fleet submenu/i }))
     expect(within(drawer).getByText('Executive Coaches')).toBeInTheDocument()
-    expect(within(drawer).queryByText('55-Seater Neoplan Tourliner')).not.toBeInTheDocument()
+    expect(within(drawer).queryByText('Neoplan Tourliner 55-Seater Luxury Coach')).not.toBeInTheDocument()
 
     fireEvent.click(within(drawer).getByRole('button', { name: /toggle executive coaches vehicles/i }))
-    expect(within(drawer).getByText('55-Seater Neoplan Tourliner')).toBeInTheDocument()
+    expect(within(drawer).getByText('Neoplan Tourliner 55-Seater Luxury Coach')).toBeInTheDocument()
   })
 
   it('collapses an open fleet category when another is opened', () => {
@@ -166,11 +166,11 @@ describe('Navbar — Our Fleet menu', () => {
     fireEvent.click(within(drawer).getByRole('button', { name: /toggle our fleet submenu/i }))
 
     fireEvent.click(within(drawer).getByRole('button', { name: /toggle executive coaches vehicles/i }))
-    expect(within(drawer).getByText('55-Seater Neoplan Tourliner')).toBeInTheDocument()
+    expect(within(drawer).getByText('Neoplan Tourliner 55-Seater Luxury Coach')).toBeInTheDocument()
 
     fireEvent.click(within(drawer).getByRole('button', { name: /toggle chauffeur cars vehicles/i }))
-    expect(within(drawer).getByText('Lamborghini Huracán')).toBeInTheDocument()
-    expect(within(drawer).queryByText('55-Seater Neoplan Tourliner')).not.toBeInTheDocument()
+    expect(within(drawer).getByText('Lamborghini Huracán 2-Seater Supercar')).toBeInTheDocument()
+    expect(within(drawer).queryByText('Neoplan Tourliner 55-Seater Luxury Coach')).not.toBeInTheDocument()
   })
 })
 

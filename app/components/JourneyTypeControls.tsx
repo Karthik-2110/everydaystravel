@@ -28,7 +28,7 @@ export function JourneyTypeChips({ isReturn, onChange }: {
 
 export function ReturnTripPrompt({ onAdd }: { onAdd: () => void }) {
   return (
-    <p className="col-span-full text-[13px] text-white/75">
+    <p className="col-span-full mt-3 rounded-lg border border-dotted border-white/35 px-4 py-3 text-[13px] text-white/75">
       Are you planning to book a return trip as well?{' '}
       <button type="button" onClick={onAdd} className="font-medium text-[#EBBA6F] underline underline-offset-4 hover:text-[#F4CD93]">
         Add return trip information

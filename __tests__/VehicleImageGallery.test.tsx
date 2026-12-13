@@ -5,25 +5,9 @@ import React from 'react'
 import VehicleImageGallery from '@/app/components/VehicleImageGallery'
 import { V_CLASS_IMAGES } from '@/app/data/fleet'
 
-// `AnimatePresence mode="wait"` holds the incoming slide until the outgoing one
-// finishes exiting. In jsdom that exit never completes, so the crossfade is
-// stubbed out — these tests are about which slide is shown, not how it arrives.
-type MotionDivProps = React.ComponentProps<'div'> & {
-  initial?:    unknown
-  animate?:    unknown
-  exit?:       unknown
-  transition?: unknown
-}
-
 const reduceMotion = vi.fn(() => false)
 
 vi.mock('motion/react', () => ({
-  motion: {
-    div: ({ children, initial, animate, exit, transition, ...props }: MotionDivProps) => (
-      <div {...props}>{children}</div>
-    ),
-  },
-  AnimatePresence: ({ children }: { children: React.ReactNode }) => <>{children}</>,
   useReducedMotion: () => reduceMotion(),
 }))
 

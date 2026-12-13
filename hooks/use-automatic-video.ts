@@ -21,13 +21,8 @@ export function useAutomaticVideo(container: RefObject<HTMLElement | null>, enab
     const update = () => {
       const slow = ['slow-2g', '2g', '3g'].includes(connection?.effectiveType ?? '') ||
         (connection?.downlink !== undefined && connection.downlink < 1.5)
-      // Safari does not expose NetworkInformation. A slow first render is
-      // enough reason to keep the poster even without a connection estimate.
-      const navigation = performance.getEntriesByType?.('navigation')[0] as PerformanceNavigationTiming | undefined
-      const slowPageLoad = !connection?.effectiveType && connection?.downlink === undefined &&
-        (navigation?.loadEventStart ?? 0) > 3000
       setAllowed(inView && document.readyState === 'complete' && !document.hidden &&
-        !motion.matches && !data.matches && !connection?.saveData && !slow && !slowPageLoad)
+        !motion.matches && !data.matches && !connection?.saveData && !slow)
     }
     const observer = new IntersectionObserver(([entry]) => {
       inView = entry.isIntersecting

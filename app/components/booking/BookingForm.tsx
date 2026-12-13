@@ -2,6 +2,7 @@
 
 import { JourneyTypeChips, ReturnTripPrompt } from '../JourneyTypeControls'
 import ReferralSourceField from '../ReferralSourceField'
+import PromoCodeField, { CHRISTMAS_EVENTS, FESTIVE_CODE } from '../PromoCodeField'
 import HumanVerification, { useHumanVerification } from '../HumanVerification'
 
 import { useLayoutEffect, useRef, useState } from 'react'
@@ -100,6 +101,8 @@ export default function BookingForm({ layout = 'stepper' }: { layout?: 'stepper'
   // 2 — Your details
   const [fullName, setFullName] = useState('')
   const [email, setEmail]       = useState('')
+  const [promoOverride, setPromoOverride] = useState<string>()
+  const promoCode = promoOverride ?? (CHRISTMAS_EVENTS.includes(serviceType) ? FESTIVE_CODE : '')
   const [referralSource, setReferralSource] = useState('')
   const [phone, setPhone]       = useState('')
   const [company, setCompany]   = useState('')
@@ -124,7 +127,7 @@ export default function BookingForm({ layout = 'stepper' }: { layout?: 'stepper'
 
   const hasUnsavedDetails = isStepper && !submitted && Boolean(
     pickup || destination || travelDate || pickupTime || isReturn || returnDate || returnTime ||
-    passengers || serviceType || fullName || email || phone || referralSource || company || flightDetails ||
+    passengers || serviceType || fullName || email || phone || promoCode || referralSource || company || flightDetails ||
     luggage || accessibility || stopDraft || extraStops.length || notes || vehicleChoice
   )
   useBookingLeaveWarning(hasUnsavedDetails)
@@ -202,7 +205,7 @@ export default function BookingForm({ layout = 'stepper' }: { layout?: 'stepper'
           ...(isReturn && { returnPickup, returnDropoff }),
           returnDate: isReturn ? returnDate : '',
           returnTime: isReturn ? returnTime : '',
-          fullName, email, phone, company, referralSource: referralSource || undefined,
+          fullName, email, phone, company, promoCode: promoCode.trim() || undefined, referralSource: referralSource || undefined,
           flightDetails, luggage, accessibility,
           extraStops, notes,
           ...(!isStepper && { specialRequests }),
@@ -369,10 +372,11 @@ export default function BookingForm({ layout = 'stepper' }: { layout?: 'stepper'
           <FieldLabel htmlFor="bk-service" required>Journey Type</FieldLabel>
           <SimpleSelect
             id="bk-service" ariaLabel="Journey Type" value={serviceType}
-            onChange={(v) => { setServiceType(v); clearError('serviceType') }}
+            onChange={(v) => { setServiceType(v); if (CHRISTMAS_EVENTS.includes(v)) setPromoOverride(undefined); clearError('serviceType') }}
             icon={Route} placeholder="Select journey type" invalid={!!errors.serviceType}
           >
             {SERVICES.map((s) => <option key={s.slug} value={s.name}>{s.name}</option>)}
+            {CHRISTMAS_EVENTS.map(event => <option key={event} value={event}>{event}</option>)}
             <option value="Other">Other</option>
           </SimpleSelect>
           <FieldError message={errors.serviceType} />
@@ -442,6 +446,7 @@ export default function BookingForm({ layout = 'stepper' }: { layout?: 'stepper'
         </div>
       </div>
 
+      <PromoCodeField value={promoCode} onChange={setPromoOverride} />
       <ReferralSourceField value={referralSource} onChange={setReferralSource} />
     </div>
   )

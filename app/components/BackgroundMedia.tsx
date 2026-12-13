@@ -1,10 +1,11 @@
 'use client'
 
 import Image from '@/app/components/SiteImage'
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { preload } from 'react-dom'
 import { useAutomaticVideo } from '@/hooks/use-automatic-video'
 import { COACH_PHOTO } from '../lib/fleet-media'
+import { IMAGEKIT_ENDPOINT, imagekitLoader } from '../lib/imagekit-gallery'
 import coachPoster from '../lib/coach-poster.json'
 
 const mobilePoster = `${coachPoster[480]} 480w, ${coachPoster[800]} 800w`
@@ -20,37 +21,56 @@ interface BackgroundMediaProps {
 }
 
 function BackgroundClips({ clips, label }: { clips: string[]; label?: string }) {
-  const [playlist, setPlaylist] = useState({ sources: clips, index: 0 })
-  const [playing, setPlaying] = useState(false)
-  const { sources, index } = playlist
-  const src = sources[index]
+  const [sources, setSources] = useState(clips)
+  const [active, setActive] = useState(clips[0])
+  const [bufferNext, setBufferNext] = useState(false)
+  const [ended, setEnded] = useState(false)
+  const [visible, setVisible] = useState<string>()
+  const index = sources.indexOf(active)
+  const next = sources.length > 1 ? sources[(index + 1) % sources.length] : undefined
+  const upcoming = useRef<HTMLVideoElement>(null)
+  useEffect(() => {
+    if (ended && upcoming.current) {
+      // Explicitly start the already-mounted buffer when its turn arrives.
+      upcoming.current.play()?.catch(() => {})
+    }
+  }, [ended, next])
+  if (!sources.length) return null
 
-  if (!src) return null
+  function skip(src: string) {
+    const remaining = sources.filter(source => source !== src)
+    setSources(remaining)
+    if (src === active) {
+      setActive(remaining[index % remaining.length])
+      setBufferNext(false)
+      setEnded(false)
+    }
+  }
 
-  return (
-    <video
-      key={src}
-      src={src}
-      autoPlay
-      muted
-      playsInline
-      loop={sources.length === 1}
-      preload="none"
-      aria-label={label}
-      aria-hidden={label ? undefined : true}
-      onPlaying={() => setPlaying(true)}
-      onEnded={() => {
-        setPlaying(false)
-        setPlaylist({ sources, index: (index + 1) % sources.length })
+  const mounted = next && (bufferNext || ended) ? [active, next] : [active]
+  return mounted.map(src => {
+    const current = src === active
+    return <video key={src} ref={current ? undefined : upcoming} src={src} muted playsInline
+      autoPlay={current || ended} loop={sources.length === 1}
+      preload={current ? 'none' : 'auto'}
+      aria-label={current ? label : undefined} aria-hidden={!current || !label}
+      onTimeUpdate={event => {
+        const video = event.currentTarget
+        if (current && next && video.currentTime > 0 && video.duration - video.currentTime <= 3) setBufferNext(true)
       }}
-      onError={() => {
-        const available = sources.filter((_, position) => position !== index)
-        setPlaying(false)
-        setPlaylist({ sources: available, index: index < available.length ? index : 0 })
+      onEnded={() => { if (current) setEnded(true) }}
+      onPlaying={() => {
+        setVisible(src)
+        if (!current) {
+          setActive(src)
+          setEnded(false)
+          setBufferNext(false)
+        }
       }}
-      className={`pointer-events-none absolute inset-0 h-full w-full object-cover object-center motion-safe:transition-opacity motion-safe:duration-500 ${playing ? 'opacity-100' : 'opacity-0'}`}
+      onError={() => skip(src)}
+      className={`pointer-events-none absolute inset-0 h-full w-full object-cover object-center ${visible === src ? 'opacity-100' : 'opacity-0'}`}
     />
-  )
+  })
 }
 
 export default function BackgroundMedia({ image, alt, sizes, aboveFold = false, clips, videoLabel }: BackgroundMediaProps) {
@@ -89,6 +109,7 @@ export default function BackgroundMedia({ image, alt, sizes, aboveFold = false, 
         </picture>
       ) : <Image
         src={image}
+        loader={image.startsWith(IMAGEKIT_ENDPOINT) ? imagekitLoader : undefined}
         alt={alt}
         fill
         sizes={sizes}

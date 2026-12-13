@@ -2,6 +2,7 @@
 
 import { JourneyTypeChips, ReturnTripPrompt } from './JourneyTypeControls'
 import ReferralSourceField from './ReferralSourceField'
+import PromoCodeField, { CHRISTMAS_EVENTS, FESTIVE_CODE } from './PromoCodeField'
 import HumanVerification, { useHumanVerification } from './HumanVerification'
 
 import { useState, useEffect, useRef, useId } from 'react'
@@ -119,6 +120,7 @@ export default function QuoteForm({ variant = 'panel', docked = false, onMinimiz
   const [passengers, setPassengers]   = useState('')
   const [travelDate, setTravelDate]   = useState('')
   const [pickupTime, setPickupTime]   = useState('')
+  const [promoOverride, setPromoOverride] = useState<string>()
   const [eventType, setEventType]     = useState('')
   const [customEventType, setCustomEventType] = useState('')
   const [returnPickup, setReturnPickup] = useState('')
@@ -147,6 +149,7 @@ export default function QuoteForm({ variant = 'panel', docked = false, onMinimiz
       setPassengers('')
       setTravelDate('')
       setPickupTime('')
+      setPromoOverride(undefined)
       setEventType('')
       setCustomEventType('')
       setReturnPickup(''); setReturnDropoff(''); setReturnDate('')
@@ -184,7 +187,9 @@ export default function QuoteForm({ variant = 'panel', docked = false, onMinimiz
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    const referralSource = new FormData(e.currentTarget).get('referralSource') || undefined
+    const formData = new FormData(e.currentTarget)
+    const promoCode = String(formData.get('promoCode') ?? '').trim() || undefined
+    const referralSource = formData.get('referralSource') || undefined
     setNameTouched(true)
     setEmailTouched(true)
     setPhoneTouched(true)
@@ -204,7 +209,7 @@ export default function QuoteForm({ variant = 'panel', docked = false, onMinimiz
       const res = await fetch('/api/quote', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ turnstileToken: verification.token, journeyType, pickup, destination, passengers, travelDate, pickupTime, eventType: eventType === 'other' ? customEventType.trim() : eventType, ...(isReturn && { returnPickup, returnDropoff, returnDate, returnTime }), fullName, email, phone, referralSource }),
+        body: JSON.stringify({ turnstileToken: verification.token, journeyType, pickup, destination, passengers, travelDate, pickupTime, eventType: eventType === 'other' ? customEventType.trim() : eventType, ...(isReturn && { returnPickup, returnDropoff, returnDate, returnTime }), fullName, email, phone, promoCode, referralSource }),
       })
       if (!res.ok) {
         const problem = await res.json().catch(() => ({}))
@@ -353,11 +358,11 @@ export default function QuoteForm({ variant = 'panel', docked = false, onMinimiz
                 id={`${eventOptionsId}-input`}
                 ariaLabel="Event type"
                 value={eventType}
-                onChange={setEventType}
+                onChange={value => { setEventType(value); if (CHRISTMAS_EVENTS.includes(value)) setPromoOverride(undefined) }}
                 icon={PartyPopper}
                 placeholder="Select event type"
               >
-                {['Christmas dinner', 'Christmas party', 'Wedding', 'Corporate event', 'Conference or exhibition', 'School trip', 'University trip', 'Prom or graduation', 'Airport transfer', 'Cruise port transfer', 'Birthday party', 'Anniversary celebration', 'Family gathering', 'Stag or hen party', 'Day trip', 'Sightseeing tour', 'Theatre trip', 'Concert', 'Festival', 'Sports event', 'Race day', 'Religious or community event', 'Charity event', 'Staff shuttle'].map(event => (
+                {[...CHRISTMAS_EVENTS, 'Wedding', 'Corporate event', 'Conference or exhibition', 'School trip', 'University trip', 'Prom or graduation', 'Airport transfer', 'Cruise port transfer', 'Birthday party', 'Anniversary celebration', 'Family gathering', 'Stag or hen party', 'Day trip', 'Sightseeing tour', 'Theatre trip', 'Concert', 'Festival', 'Sports event', 'Race day', 'Religious or community event', 'Charity event', 'Staff shuttle'].map(event => (
                   <option key={event} value={event}>{event}</option>
                 ))}
                 <option value="other">Other</option>
@@ -525,6 +530,7 @@ export default function QuoteForm({ variant = 'panel', docked = false, onMinimiz
                     )}
                   </div>
 
+                  <PromoCodeField value={promoOverride ?? (CHRISTMAS_EVENTS.includes(eventType) ? FESTIVE_CODE : '')} onChange={setPromoOverride} />
                   <ReferralSourceField
                     labelClassName="[font-family:var(--font-ui)]"
                     selectClassName="pl-2.5 outline-none focus:border-[#EBBA6F] forced-colors:focus:outline"

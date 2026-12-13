@@ -1,4 +1,4 @@
-import { COACH_PHOTO, FOOTER_VIDEO } from '@/app/lib/fleet-media'
+import { HERO_POSTER } from '@/app/lib/imagekit-gallery'
 import Image from '@/app/components/SiteImage'
 import { Phone, Mail, Clock, MapPin, ArrowRight, ArrowUpRight } from 'lucide-react'
 import { WhatsAppIcon, InstagramIcon, FacebookIcon, LinkedInIcon, WHATSAPP_HREF, INSTAGRAM_HREF, FACEBOOK_HREF, LINKEDIN_HREF, SOCIAL_BRAND } from './icons/social'
@@ -97,7 +97,7 @@ export default function Footer() {
     <footer>
       {/* ── Pre-footer CTA ── */}
       <div className="relative overflow-hidden">
-        <BackgroundMedia image={COACH_PHOTO} alt="" sizes="100vw" clips={[FOOTER_VIDEO]} />
+        <BackgroundMedia image={HERO_POSTER} alt="" sizes="100vw" />
         {/* Gradient overlay — kept light so the coaches read, leaning on the
             copy's own shadow rather than a scrim to hold contrast. */}
         <div className="absolute inset-0 bg-gradient-to-r from-[#04060E]/50 via-[#04060E]/10 to-[#04060E]/40" />

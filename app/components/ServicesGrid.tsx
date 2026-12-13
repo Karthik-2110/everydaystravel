@@ -1,6 +1,7 @@
 import Image from '@/app/components/SiteImage'
 import Link from 'next/link'
 import { ArrowUpRight } from 'lucide-react'
+import { fleetMediaUrl } from '../lib/fleet-media'
 import { SERVICES } from './ServiceList'
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -20,11 +21,24 @@ interface ServicesGridProps {
 
 // ── Default data ──────────────────────────────────────────────────────────────
 
-// One catalogue keeps service cards, related services and detail galleries aligned.
+const serviceFrontPhotos: Record<string, string> = {
+  'airport-transfers': '7-seater-mpv-v-class/IMG_8972.JPG',
+  corporate: '53-seater-coach/IMG_3116.JPG',
+  'private-hire': '35-seater-turas-midi/IMG_9654.JPG',
+  'weddings-events': '7-seater-mpv-v-class/IMG_8976.JPG',
+  'school-trips': '53-seater-coach/IMG_8521.JPG',
+  'group-travel': '55-seater-neoplan-tourliner/IMG_8439.JPG',
+  'sports-team-travel': '49-seater-mercedes-turismo/IMG_9832.jpg',
+  'cruise-port-transfers': '53-seater-coach/IMG_3124.JPG',
+  'executive-travel': '16-seater-minibus/IMG_8231.JPG',
+  'staff-shuttles': '19-seater-minibus/IMG_5745.JPG',
+  'event-coach-hire': '55-seater-neoplan-tourliner/IMG_8462.JPG',
+}
+
 export const DEFAULT_SERVICES: ServiceItem[] = SERVICES.map(service => ({
   name: service.name,
   description: service.description,
-  image: service.image,
+  image: fleetMediaUrl(serviceFrontPhotos[service.slug] ?? '53-seater-coach/IMG_8521.JPG'),
   href: `/services/${service.slug}`,
 }))
 

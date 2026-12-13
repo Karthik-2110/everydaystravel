@@ -1,5 +1,6 @@
 import { COACH_PHOTO } from '@/app/lib/fleet-media'
 
+import ResponsiveHeroMedia from './ResponsiveHeroMedia'
 import BackgroundMedia from './BackgroundMedia'
 import { Phone } from 'lucide-react'
 import HeroQuoteForm from './HeroQuoteForm'
@@ -22,12 +23,14 @@ export interface HeroProps {
   subtext?:  string
   /** One clip, or several played back to back in order then looped. */
   videoSrc?: string | string[]
+  carouselPhotos?: string[]
   imageSrc?: string
   /**
    * Moves the quote form into the hero as a narrow card in place of the copy,
    * rather than sitting full-width underneath it.
    */
-  inlineForm?: boolean
+  showTrustBar?: boolean
+  inlineForm?: boolean | 'form-only'
 }
 
 const DEFAULT_HERO_IMAGE =
@@ -48,9 +51,11 @@ export default function Hero({
   storyCta,
   showContact = false,
   subtext  = 'Reliable, professional transport for airport transfers, events and group travel.',
+  carouselPhotos,
   videoSrc,
   imageSrc = DEFAULT_HERO_IMAGE,
   inlineForm = false,
+  showTrustBar = true,
 }: HeroProps = {}) {
   const clips = typeof videoSrc === 'string' ? [videoSrc] : videoSrc
 
@@ -59,13 +64,13 @@ export default function Hero({
       aria-label="hero"
       className="relative flex flex-col min-h-screen bg-[#0C0F1C]"
     >
-      <BackgroundMedia
+      {carouselPhotos?.length ? <ResponsiveHeroMedia photos={carouselPhotos} poster={imageSrc} video={clips?.[0]} /> : <BackgroundMedia
         image={imageSrc}
         alt="Everydays Travel fleet of luxury coaches"
         sizes="100vw"
         clips={clips}
         aboveFold
-      />
+      />}
 
       {/* Gradient layers */}
       <div className="absolute inset-0 bg-gradient-to-b from-[#0C0F1C]/40 via-transparent to-transparent" />
@@ -92,7 +97,7 @@ export default function Hero({
                own shadow so it stays legible on the brighter video frames. */
             <>
               <h1
-                className="mb-8 leading-[1.22] tracking-[-0.025em]"
+                className={inlineForm === 'form-only' ? 'sr-only' : 'mb-8 leading-[1.22] tracking-[-0.025em]'}
                 style={{ fontFamily: 'var(--font-ui)', fontWeight: 600 }}
               >
                 {lines.map((line) => (
@@ -207,9 +212,9 @@ export default function Hero({
 
       {/* Trust bar — pinned to the foot of the hero so it reads against the
           bottom fade rather than floating in the middle of the footage. */}
-      <div className="relative z-10 mt-auto">
+      {showTrustBar && <div className="relative z-10 mt-auto">
         <TrustBar />
-      </div>
+      </div>}
     </section>
   )
 }

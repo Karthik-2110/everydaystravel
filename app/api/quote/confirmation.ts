@@ -26,6 +26,7 @@ const COPY = {
 }
 
 type QuoteDetails = {
+  promoCode?: unknown
   fullName?: unknown
   journeyType?: unknown
   pickup?: unknown
@@ -96,12 +97,13 @@ export function quoteConfirmation(quote: QuoteDetails) {
   ]
   const copy = !isReturn ? COPY.oneWay : returnRows.every(([, value]) => value) ? COPY.return : COPY.returnPending
   const passengers = detail(quote.passengers)
-  const outboundRows: JourneyRows = [
+  const outboundRows: [string, string][] = [
     ['Pick-up', detail(quote.pickup)],
     ['Drop-off', detail(quote.destination)],
     ['Departure', [formatDate(quote.travelDate), detail(quote.pickupTime)].filter(Boolean).join(' at ')],
     ['Passengers', passengers],
   ]
+  if (detail(quote.promoCode)) outboundRows.push(['Promo code', detail(quote.promoCode)])
   const [firstName] = detail(quote.fullName).split(/\s+/)
   const greeting = firstName ? `Hi ${firstName},` : 'Hello,'
   const html = `<!doctype html>

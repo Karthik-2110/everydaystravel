@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!vehicle) return {}
 
   return createPageMetadata({
-    title: `${vehicle.name} Chauffeur Hire`,
+    title: `${vehicle.name} Chauffeur Hire in London`,
     description: vehicle.description,
     path: `/fleet/chauffeur-cars/${vehicle.slug}`,
   })

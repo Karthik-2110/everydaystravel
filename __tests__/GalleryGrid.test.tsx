@@ -1,11 +1,11 @@
 import { fireEvent, render, screen, cleanup, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { fleetMediaUrl } from '@/app/lib/fleet-media'
+const fixtureUrl = (file: string) => '/media/fleet/' + file
 import GalleryGrid, { type GalleryItem } from '@/app/components/GalleryGrid'
 
 const items: GalleryItem[] = [
-  { kind: 'image', src: fleetMediaUrl('car.jpg'), label: 'S-Class', href: '/fleet/chauffeur-cars/mercedes-s-class' },
-  { kind: 'video', src: fleetMediaUrl('coach.mp4'), poster: fleetMediaUrl('coach.jpg'), label: 'Coach', href: '/fleet/executive-coaches/53-seater-coach' },
+  { kind: 'image', src: fixtureUrl('car.jpg'), label: 'S-Class', href: '/fleet/chauffeur-cars/mercedes-s-class' },
+  { kind: 'video', src: fixtureUrl('coach.mp4'), poster: fixtureUrl('coach.jpg'), label: 'Coach', href: '/fleet/executive-coaches/53-seater-coach' },
 ]
 
 beforeEach(() => {
@@ -49,8 +49,8 @@ it('filters photos and videos together and keeps viewer navigation within the se
   const galleryItems: GalleryItem[] = [
     { ...items[0], categories: [cars] },
     { ...items[1], categories: [coaches] },
-    { ...items[0], src: fleetMediaUrl('fleet.jpg'), label: 'Fleet', categories: [cars, coaches] },
-    { ...items[0], src: fleetMediaUrl('journey.jpg'), label: 'Journey' },
+    { ...items[0], src: fixtureUrl('fleet.jpg'), label: 'Fleet', categories: [cars, coaches] },
+    { ...items[0], src: fixtureUrl('journey.jpg'), label: 'Journey' },
   ]
   render(<GalleryGrid items={galleryItems} categories={[{ slug: cars, label: 'Chauffeur Cars' }, { slug: coaches, label: 'Executive Coaches' }]} />)
 
@@ -75,7 +75,7 @@ it('filters photos and videos together and keeps viewer navigation within the se
 })
 
 it('loads the preview eagerly, falls back to the original photo and reports if both fail', () => {
-  const src = fleetMediaUrl('car.jpg')
+  const src = fixtureUrl('car.jpg')
   render(<GalleryGrid items={[{ ...items[0], src }, items[1]]} />)
   fireEvent.click(screen.getByRole('button', { name: 'View S-Class image 1' }))
 
@@ -96,7 +96,7 @@ it('loads the preview eagerly, falls back to the original photo and reports if b
 it('renders thumbnails in batches while keeping all media accessible in the viewer', () => {
   const photos: GalleryItem[] = Array.from({ length: 25 }, (_, index) => ({
     kind: 'image',
-    src: fleetMediaUrl(`fleet/${index + 1}.jpg`),
+    src: fixtureUrl(`fleet/${index + 1}.jpg`),
     label: 'Coach',
     href: '/fleet',
   }))

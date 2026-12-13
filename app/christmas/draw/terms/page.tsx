@@ -2,6 +2,11 @@ import Link from 'next/link'
 import Navbar from '../../../components/Navbar'
 import styles from '../draw.module.css'
 
+export const metadata = {
+  title: 'Christmas Coach Draw Terms and Conditions | Everydays Travel',
+  description: 'Read the rules for the Everydays Travel Christmas Coach Draw, including eligibility, seat holds, entry confirmation and coach hire credit.',
+}
+
 export default function DrawTerms() {
   return <>
     <Navbar showContactBar={false} />

@@ -2,6 +2,7 @@
 
 import { JourneyTypeChips, ReturnTripPrompt } from './JourneyTypeControls'
 import ReferralSourceField from './ReferralSourceField'
+import PromoCodeField from './PromoCodeField'
 import HumanVerification, { useHumanVerification } from './HumanVerification'
 
 import { useState, useEffect } from 'react'
@@ -115,7 +116,9 @@ export default function VehicleBookingForm({ defaultVehicleSlug }: { defaultVehi
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    const referralSource = new FormData(e.currentTarget).get('referralSource') || undefined
+    const formData = new FormData(e.currentTarget)
+    const promoCode = String(formData.get('promoCode') ?? '').trim() || undefined
+    const referralSource = formData.get('referralSource') || undefined
     setEmailTouched(true)
     setPhoneTouched(true)
     const emailProblem = validateEmail(email)
@@ -132,7 +135,7 @@ export default function VehicleBookingForm({ defaultVehicleSlug }: { defaultVehi
       const res = await fetch('/api/quote', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ turnstileToken: verification.token, vehicle, journeyType, pickup, destination, passengers, travelDate, pickupTime, ...(isReturn && { returnPickup, returnDropoff, returnDate, returnTime }), email, phone, referralSource }),
+        body: JSON.stringify({ turnstileToken: verification.token, vehicle, journeyType, pickup, destination, passengers, travelDate, pickupTime, ...(isReturn && { returnPickup, returnDropoff, returnDate, returnTime }), email, phone, promoCode, referralSource }),
       })
       if (!res.ok) {
         const problem = await res.json().catch(() => ({}))
@@ -310,6 +313,7 @@ export default function VehicleBookingForm({ defaultVehicleSlug }: { defaultVehi
             )}
           </div>
 
+          <PromoCodeField />
           <ReferralSourceField />
           {/* Submit */}
           <HumanVerification action="quote" onVerify={verification.setToken} resetKey={verification.resetKey} />

@@ -8,7 +8,6 @@ import { ChevronDown, ChevronRight, Menu, X, ArrowRight, Phone, PhoneCall, Mail,
 import { AnimatePresence, motion } from 'motion/react'
 import { FLEET_CATEGORIES } from '../data/fleet'
 import SiteLink from './SiteLink'
-import ChristmasBanner from './ChristmasBanner'
 import { WhatsAppIcon, WHATSAPP_HREF } from './icons/social'
 import { EMAIL, EMAIL_HREF, PHONE, PHONE_HREF } from './contact/contact-details'
 
@@ -67,6 +66,7 @@ const FLEET_NAV_ITEM: NavItem = {
 
 const NAV_ITEMS: NavItem[] = [
   { label: 'Home',  href: '/' },
+  FLEET_NAV_ITEM,
   {
     label:         'Services',
     href:          '/services',
@@ -83,7 +83,6 @@ const NAV_ITEMS: NavItem[] = [
       { label: 'Executive Travel',   href: '/services/executive-travel',    description: 'First-class travel for VIPs' },
     ],
   },
-  FLEET_NAV_ITEM,
   { label: 'Gallery', href: '/gallery' },
   {
     label:    'More',
@@ -150,7 +149,6 @@ export default function Navbar({
           : 'bg-transparent border-transparent',
       ].join(' ')}
     >
-      {showContactBar && <ChristmasBanner quoteHref={pathname === '/christmas' ? '#christmas-quote' : undefined} />}
 
       {/* ── Top contact bar — solid, and only while the hero is still in view.
              Collapses to nothing once the page scrolls, leaving the nav alone.
@@ -185,14 +183,11 @@ export default function Navbar({
             <span className="hidden xl:block w-px h-3.5 bg-white/15" aria-hidden />
             <a
               href={PHONE_HREF}
-              aria-label={`Call ${PHONE}. We are one call away at weekends for emergencies and unplanned bookings`}
               className="hidden xl:inline-flex items-center gap-2 hover:text-white transition-colors duration-150"
             >
               <PhoneCall size={13} className="shrink-0" aria-hidden />
-              <span>
-                <span className="text-[#EBBA6F]">Weekends</span>{': '}
-                one call away for emergencies &amp; unplanned bookings
-              </span>
+              <span>Call us at weekends for urgent travel or last-minute bookings.</span>
+              <span className="sr-only">{PHONE}</span>
             </a>
           </div>
 

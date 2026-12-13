@@ -5,6 +5,7 @@ import { useId, useState, type FormEvent } from 'react'
 import { ArrowRight, Check } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import ReferralSourceField from '../components/ReferralSourceField'
+import PromoCodeField, { FESTIVE_CODE } from '../components/PromoCodeField'
 import DatePickerField from '../components/DatePickerField'
 import TimePickerField from '../components/TimePickerField'
 import PlacesAutocompleteField from '../components/PlacesAutocompleteField'
@@ -76,6 +77,7 @@ export default function ChristmasQuoteForm() {
           pickupTime,
           journeyType,
           ...(journeyType === 'return' && { returnPickup, returnDropoff, returnDate, returnTime }),
+          promoCode: value('promoCode') || undefined,
           referralSource: value('referralSource'),
           eventType: 'Christmas party or dinner',
           landingPage: '/christmas',
@@ -170,6 +172,7 @@ export default function ChristmasQuoteForm() {
                   <Input name={name} className={fieldClass} {...props} required />
                 </label>
               ))}
+              <PromoCodeField defaultValue={FESTIVE_CODE} className={fieldClass} />
               <ReferralSourceField required labelClassName="text-sm font-medium tracking-normal" selectClassName={selectClass} />
             </div>
             <HumanVerification action="quote" onVerify={verification.setToken} resetKey={verification.resetKey} />

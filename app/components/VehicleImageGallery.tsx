@@ -1,26 +1,30 @@
 'use client'
 
 import { useRef, useState } from 'react'
-import Image from '@/app/components/SiteImage'
+import SiteImage from '@/app/components/SiteImage'
+import NextImage, { type ImageProps } from 'next/image'
+import { IMAGEKIT_ENDPOINT, imagekitLoader } from '../lib/imagekit-gallery'
+
+function GalleryPhoto({ src, fallbackPhoto, ...props }: Omit<ImageProps, 'src'> & { src: string; fallbackPhoto?: string }) {
+  const [failedSource, setFailedSource] = useState('')
+  if (src.startsWith(IMAGEKIT_ENDPOINT) && failedSource !== src) {
+    return <NextImage {...props} src={src} loader={imagekitLoader} onError={() => setFailedSource(src)} />
+  }
+  return <SiteImage {...props} src={src === failedSource && fallbackPhoto ? fallbackPhoto : src} />
+}
 import { ChevronLeft, ChevronRight, Play } from 'lucide-react'
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { useReducedMotion } from 'motion/react'
 import type { VehicleVideo } from '../data/fleet'
 import { useAutomaticVideo } from '@/hooks/use-automatic-video'
 
 interface Props {
+  fallbackPhoto?: string
   images:      string[]
   videos?:     VehicleVideo[]
   vehicleName: string
 }
 
-/**
- * The ground the crossfade passes through: #EBBA6F held at its own hue and
- * saturation and taken down to a tenth of its lightness. `mode="wait"` fades
- * the outgoing slide out before the incoming one arrives, so for a beat this
- * colour is the whole frame — black made that a blink, and the page's navy
- * made it look like something had failed to load.
- */
-const FADE_GROUND = '#2D1D06'
+const GALLERY_BACKGROUND = '#2D1D06'
 
 // Photos and clips share one strip of thumbnails, so they share one list, with
 // the clips leading it — a vehicle in motion sells harder than a still. A clip
@@ -30,7 +34,7 @@ type Slide =
   | { kind: 'image'; src: string; n: number }
   | { kind: 'video'; src: string; poster: string; n: number }
 
-export default function VehicleImageGallery({ images, videos, vehicleName }: Props) {
+export default function VehicleImageGallery({ images, videos, vehicleName, fallbackPhoto }: Props) {
   const [selected, setSelected] = useState(0)
 
   /**
@@ -41,6 +45,7 @@ export default function VehicleImageGallery({ images, videos, vehicleName }: Pro
    */
   const [sequencing, setSequencing] = useState(true)
   const reduceMotion = useReducedMotion()
+  const thumbnails = useRef<HTMLDivElement>(null)
   const pane = useRef<HTMLDivElement>(null)
   const autoPlayback = useAutomaticVideo(pane, Boolean(videos?.length))
 
@@ -75,18 +80,17 @@ export default function VehicleImageGallery({ images, videos, vehicleName }: Pro
           miniature rather than a differently-cropped set of the same shots. */}
       <div
         ref={pane}
-        className="relative w-full rounded-2xl overflow-hidden"
-        style={{ aspectRatio: '3/2', backgroundColor: FADE_GROUND }}
+        className="relative overflow-hidden max-md:mx-[calc(50%_-_50vw)] md:w-full md:rounded-2xl"
+        style={{ aspectRatio: '3/2', backgroundColor: GALLERY_BACKGROUND }}
       >
-        <AnimatePresence initial={false} mode="wait">
-          <motion.div
-            key={selected}
-            initial={reduceMotion ? false : { opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={reduceMotion ? { opacity: 1 } : { opacity: 0 }}
-            transition={{ duration: 0.35, ease: 'easeOut' }}
-            className="absolute inset-0"
-          >
+        <div key={selected} className="absolute inset-0 bg-cover bg-center"
+          ref={element => {
+            const thumbnail = thumbnails.current?.querySelectorAll('img')[selected]
+            if (element && thumbnail?.complete && thumbnail.naturalWidth) {
+              element.style.backgroundImage = `url("${thumbnail.currentSrc}")`
+            }
+          }}
+        >
             {current.kind === 'video' && playVideo ? (
               /* No controls: the clip is a moving photograph, not something to
                  scrub. Muted is also what lets it autoplay at all — browsers
@@ -109,7 +113,7 @@ export default function VehicleImageGallery({ images, videos, vehicleName }: Pro
                 className="pointer-events-none absolute inset-0 h-full w-full object-cover"
               />
             ) : (
-              <Image
+              <GalleryPhoto fallbackPhoto={fallbackPhoto}
                 src={current.kind === 'video' ? current.poster : current.src}
                 alt={vehicleName}
                 fill
@@ -128,8 +132,7 @@ export default function VehicleImageGallery({ images, videos, vehicleName }: Pro
                 </span>
               </button>
             )}
-          </motion.div>
-        </AnimatePresence>
+        </div>
         {slides.length > 1 && (
           <>
             <button
@@ -153,7 +156,7 @@ export default function VehicleImageGallery({ images, videos, vehicleName }: Pro
       </div>
 
       {/* Thumbnails */}
-      <div className="grid grid-cols-4 gap-2">
+      <div ref={thumbnails} className="grid grid-cols-4 gap-2">
         {slides.map((slide, i) => (
           <button
             key={i}
@@ -168,7 +171,7 @@ export default function VehicleImageGallery({ images, videos, vehicleName }: Pro
             ].join(' ')}
             style={{ aspectRatio: '3/2' }}
           >
-            <Image
+            <GalleryPhoto fallbackPhoto={fallbackPhoto}
               src={slide.kind === 'video' ? slide.poster : slide.src}
               alt={slide.kind === 'video' ? `${vehicleName} video ${slide.n}` : `${vehicleName} view ${slide.n}`}
               fill

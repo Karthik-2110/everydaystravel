@@ -1,75 +1,24 @@
 import Image from '@/app/components/SiteImage'
 import Link from 'next/link'
 import { ArrowUpRight } from 'lucide-react'
-import { SERVICES } from './ServiceList'
+import { FLEET_CATEGORIES, type Vehicle } from '../data/fleet'
+import { fleetCover } from '../lib/fleet-cover'
+import { IMAGEKIT_ENDPOINT } from '../lib/imagekit-gallery'
 
-// The six services the homepage leads with, in the order people search for
-// them. Names and links are resolved against the real service catalogue below,
-// so a card can never point at a page that was never built — only the card copy
-// lives here, kept shorter and plainer than the service page's own description.
-
-const PICKS: { slug: string; description: string }[] = [
-  {
-    slug:        'airport-transfers',
-    description: 'Heathrow, Gatwick and every major UK airport. We track your flight, so we are waiting when you land.',
-  },
-  {
-    slug:        'corporate',
-    description: 'Get the whole team to the meeting, conference or client site on time, and looking the part.',
-  },
-  {
-    slug:        'group-travel',
-    description: 'Day trips and longer tours across the UK and Europe. One coach, one driver, the group together.',
-  },
-  {
-    slug:        'weddings-events',
-    description: 'Bridal cars and guest shuttles planned around your ceremony, reception and journey home.',
-  },
-  {
-    slug:        'school-trips',
-    description: 'DBS-checked drivers, a seatbelt on every seat, and coaches that arrive when the register says.',
-  },
-  {
-    slug:        'sports-team-travel',
-    description: 'Match-day travel for clubs, with space for the kit and a driver who knows the fixture routine.',
-  },
-]
-
-export interface HomeService {
-  image:       string
-  slug:        string
-  name:        string
-  href:        string
-  description: string
-}
-
-export const HOME_SERVICES: HomeService[] = PICKS.flatMap(({ slug, description }) => {
-  const service = SERVICES.find((s) => s.slug === slug)
-  if (!service) return []
-
-  return [{
-    slug,
-    name: service.name,
-    href: `/services/${slug}`,
-    description,
-    image: service.image,
-  }]
-})
-
-// ── Card ────────────────────────────────────────────────────────────────────
-
-function ServiceCard({ service }: { service: HomeService }) {
+function VehicleCard({ vehicle, category }: { vehicle: Vehicle; category: string }) {
+  const photo = fleetCover(vehicle)
+  if (!photo) return null
   return (
     <Link
-      href={service.href}
-      data-service-card
+      href={`/fleet/${category}/${vehicle.slug}`}
       className="group relative block overflow-hidden rounded-2xl"
       style={{ aspectRatio: '3/4' }}
     >
       <Image
-        src={service.image}
+        src={photo}
+        unoptimized={photo.startsWith(IMAGEKIT_ENDPOINT)}
         fetchPriority="low"
-        alt={service.name}
+        alt=""
         fill
         sizes="(max-width: 639px) 86vw, (max-width: 1023px) 43vw, 29vw"
         className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
@@ -86,13 +35,13 @@ function ServiceCard({ service }: { service: HomeService }) {
             fontSize:   'clamp(1.5rem, 2.2vw, 2rem)',
           }}
         >
-          {service.name}
+          {vehicle.name}
         </h3>
         <p
           className="text-white/55 text-[12.5px] mb-5 leading-snug"
           style={{ fontFamily: 'var(--font-body)' }}
         >
-          {service.description}
+          {vehicle.seats}
         </p>
         {/* A span, not a nested link — the whole card is already the link. */}
         <span
@@ -109,7 +58,7 @@ function ServiceCard({ service }: { service: HomeService }) {
 
 // ── Component ───────────────────────────────────────────────────────────────
 
-export default function HomeServices() {
+export default function HomeFleet() {
   return (
     <section className="bg-[#0C0F1C] pt-20 lg:pt-28 pb-10 lg:pb-14">
       <div className="site-container">
@@ -124,7 +73,7 @@ export default function HomeServices() {
               fontSize:   'clamp(2.4rem, 5vw, 4.5rem)',
             }}
           >
-            Coach hire for every kind of journey
+            Explore our vehicles
           </h2>
           <p
             className="text-white/50 mx-auto max-w-[620px]"
@@ -133,17 +82,15 @@ export default function HomeServices() {
               fontSize:   'clamp(0.9rem, 1.3vw, 1.05rem)',
             }}
           >
-            Tell us where you are going and we will match the right vehicle and
-            driver. One team covering London, the South East and the rest of
-            the UK.
+            Find the right car, minibus or coach for your group.
           </p>
         </div>
 
         {/* ── Grid ── */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-5">
-          {HOME_SERVICES.map((service) => (
-            <ServiceCard key={service.slug} service={service} />
-          ))}
+          {FLEET_CATEGORIES.flatMap(category => category.vehicles.map(vehicle => (
+            <VehicleCard key={vehicle.slug} vehicle={vehicle} category={category.slug} />
+          )))}
         </div>
 
         {/* ── Closing call to action ── */}

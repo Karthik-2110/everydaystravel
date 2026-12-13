@@ -31,12 +31,17 @@ export const LANDING_CONTENT: Record<string, LandingPageContent> = {
   },
   home: {
     heading: 'London coach hire, planned around your group',
-    intro: 'Our depot is in Feltham, serving London, Surrey and the surrounding areas. Hire a coach or minibus with a driver for a single transfer, a return trip or a longer itinerary across the UK and Europe.',
+    intro: 'Everydays Travel provides private coach and minibus hire with a driver across London and Surrey from our depot in Feltham, West London. Book a single transfer, a return journey or a longer trip across the UK and Europe.',
     sections: [
       {
-        heading: 'Choose the vehicle for the passengers and the luggage',
-        text: 'Our group vehicles range from a 7-seat MPV and 16 or 19-seat minibuses to 35, 49, 53 and 55-seat coaches. Seating capacity alone is not enough for an airport group or a team carrying equipment. Send us your headcount and luggage requirements so we can advise on the configuration.',
-        links: [{ label: 'Compare minibuses with drivers', href: '/fleet/luxury-minibuses' }, { label: 'Compare executive coaches', href: '/fleet/executive-coaches' }, { label: 'West London coach hire', href: '/areas/west-london' }],
+        heading: 'What size minibus or coach do I need?',
+        text: 'For up to seven passengers, consider the Mercedes-Benz V-Class MPV. For eight to 19 passengers, compare the 16 and 19-seat minibuses. Larger groups can choose a 35, 49, 53 or 55-seat coach. Include suitcases or sports equipment in your enquiry so we can confirm luggage space.',
+        links: [{ label: 'Compare minibuses with drivers', href: '/fleet/luxury-minibuses' }, { label: 'Compare executive coaches', href: '/fleet/executive-coaches' }],
+      },
+      {
+        heading: 'Can you collect our group at Heathrow or a London hotel?',
+        text: 'Yes. We arrange private transfers between Heathrow and London hotels, as well as group collections in Feltham, Hounslow, Ealing and Chiswick. For an airport arrival, send the flight number, terminal, passenger count and number of bags. For a hotel pickup, share the hotel name, street address and required arrival time at your destination so we can agree a suitable meeting point.',
+        links: [{ label: 'Heathrow group transfers', href: '/services/airport-transfers/heathrow' }, { label: 'London hotel and sightseeing guides', href: '/guides/london' }, { label: 'West London pickup areas', href: '/areas/west-london' }],
       },
       {
         heading: 'School trips, corporate events and private journeys',
@@ -49,7 +54,7 @@ export const LANDING_CONTENT: Record<string, LandingPageContent> = {
         links: [{ label: 'Request a journey quote', href: '/book' }, { label: 'London coach hire pricing guide', href: '/guides/coach-hire-prices-london' }],
       },
       {
-        heading: 'Know what your quote covers',
+        heading: 'What does a coach hire quote include?',
         text: 'The price covers the vehicle, driver and fuel. Other costs are charged separately unless your quotation says otherwise. Ask us to confirm parking, airport charges, road charges, crossings and driver accommodation where relevant. A quote becomes a booking once confirmed in writing and any required deposit has been paid.',
         links: [{ label: 'Read the conditions of hire', href: '/conditions-of-hire' }, { label: 'London airport group transfers', href: '/services/airport-transfers' }],
       },
@@ -65,7 +70,7 @@ export const LANDING_CONTENT: Record<string, LandingPageContent> = {
         links: [{ label: 'Compare school trip coaches', href: '/fleet/executive-coaches' }, { label: 'Minibuses for smaller school groups', href: '/fleet/luxury-minibuses' }],
       },
       {
-        heading: 'Documentation for your school’s planning',
+        heading: 'Are drivers DBS checked for school trips?',
         text: 'Drivers on school work are DBS checked. Ask for the vehicle and driver documentation your school needs for its own risk assessment. Tell us about seatbelt, accessibility and supervision requirements when requesting the quote so these can be discussed before the booking is confirmed.',
         links: [{ label: 'School transport questions', href: '/faqs' }],
       },
@@ -110,7 +115,7 @@ export const LANDING_CONTENT: Record<string, LandingPageContent> = {
     intro: 'Compare our 7-seat MPV, 16-seat minibuses and 19-seat minibus for private groups, airport transfers, weddings and business travel across London and Surrey.',
     sections: [
       {
-        heading: 'Passenger numbers and luggage both matter',
+        heading: 'Will our luggage fit in the minibus?',
         text: 'A full passenger load and a full set of suitcases may need a different configuration from a short local trip. Vehicle listings describe luggage space, but tell us the number and size of cases, pushchairs or equipment so we can confirm the allocation. For a group larger than 19, explore the 35-seat midi coach.',
         links: [{ label: '35-seat midi coach hire', href: '/fleet/executive-coaches/35-seater-turas-midi' }],
       },
@@ -131,8 +136,8 @@ export const LANDING_CONTENT: Record<string, LandingPageContent> = {
     intro: 'Compare 35, 49, 53 and 55-seat coaches for school trips, conferences, private hire and UK or European tours. Each booking includes a driver, with the route and timetable agreed for your group.',
     sections: [
       {
-        heading: 'Choose a coach by capacity and journey',
-        text: 'The Turas Midi coach seats up to 35 passengers for school visits and team travel. The 49, 53 and 55-seat vehicles accommodate larger groups. Leave room for all passengers, including accompanying staff, and tell us about luggage or equipment. A larger seating capacity does not by itself confirm the space available for every case.',
+        heading: 'Which coach fits 35, 49, 53 or 55 passengers?',
+        text: 'The Turas midi coach seats up to 35 passengers. The Mercedes-Benz Tourismo is available with 49 or 53 seats, and the Neoplan Tourliner seats up to 55. Leave room for all passengers, including accompanying staff, and tell us about luggage or equipment. A larger seating capacity does not by itself confirm the space available for every case.',
         links: [{ label: '35-seat midi coach', href: '/fleet/executive-coaches/35-seater-turas-midi' }, { label: '49-seat coach', href: '/fleet/executive-coaches/49-seater-mercedes-turismo' }, { label: '53-seat coach', href: '/fleet/executive-coaches/53-seater-coach' }, { label: '55-seat coach', href: '/fleet/executive-coaches/55-seater-neoplan-tourliner' }],
       },
       {

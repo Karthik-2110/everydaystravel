@@ -1,5 +1,5 @@
-import { MINIBUS_PHOTO } from '@/app/lib/fleet-media'
-import Image from '@/app/components/SiteImage'
+import { HERO_POSTER, IMAGEKIT_ENDPOINT } from '@/app/lib/imagekit-gallery'
+import BackgroundMedia from '@/app/components/BackgroundMedia'
 import { UserCheck, ShieldCheck, Clock } from 'lucide-react'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
@@ -15,8 +15,7 @@ export const metadata = createPageMetadata({
   path: '/book',
 })
 
-const HERO_IMAGE =
-  MINIBUS_PHOTO
+const bookingClips = [IMAGEKIT_ENDPOINT + 'Videos/IMG_2956.mov?tr=w-960,q-65,f-mp4']
 
 const CHIPS = [
   { icon: UserCheck,   label: 'Professional Drivers' },
@@ -32,17 +31,9 @@ export default function BookPage() {
       {/* ── Hero band ─────────────────────────────────────────────────────── */}
       <section aria-label="Book your journey" className="relative overflow-hidden">
         <div className="absolute inset-0">
-          <Image
-            src={HERO_IMAGE}
-            alt=""
-            fill
-            loading="eager"
-            fetchPriority="high"
-            sizes="100vw"
-            className="object-cover object-center"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#0C0F1C] via-[#0C0F1C]/85 to-[#0C0F1C]/25" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0C0F1C] via-transparent to-[#0C0F1C]/70" />
+          <BackgroundMedia image={HERO_POSTER} alt="" sizes="100vw" aboveFold clips={bookingClips} />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#0C0F1C]/80 via-[#0C0F1C]/35 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#0C0F1C]/50 via-transparent to-[#0C0F1C]/20" />
         </div>
 
         <div className="relative site-container site-header-clearance pb-12 lg:pb-14">
@@ -56,7 +47,7 @@ export default function BookPage() {
           <div className="w-14 h-px bg-[#EBBA6F]/70 mt-5 mb-5" aria-hidden />
 
           <p
-            className="text-white/60 text-[15px] leading-relaxed max-w-[520px]"
+            className="text-white/95 text-[15px] leading-relaxed max-w-[520px]"
             style={{ fontFamily: 'var(--font-body)' }}
           >
             Tell us more about your trip and we&rsquo;ll prepare a personalised quotation.
@@ -67,7 +58,7 @@ export default function BookPage() {
               <li key={c.label} className="flex items-center gap-2.5 sm:pr-5 last:sm:pr-0">
                 <c.icon size={20} strokeWidth={1} className="text-[#EBBA6F] shrink-0" aria-hidden />
                 <span
-                  className="text-white/75 text-[13px] font-medium"
+                  className="text-white/95 text-[13px] font-medium"
                   style={{ fontFamily: 'var(--font-ui)' }}
                 >
                   {c.label}
