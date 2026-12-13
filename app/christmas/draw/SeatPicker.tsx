@@ -1,10 +1,11 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { project, publishableKey } from './project'
 import styles from './draw.module.css'
 
-type Board = { name: string | null; held: number[]; remaining: number; allowance: number; taken: number[]; mine: number[]; problem: string | null }
+type Board = { trial?: boolean; name: string | null; held: number[]; remaining: number; allowance: number; taken: number[]; mine: number[]; problem: string | null }
 
 export default function SeatPicker({ configured, children, intro }: { configured: boolean; children: ReactNode; intro?: ReactNode }) {
   const rail = useRef<HTMLDivElement>(null)
@@ -32,6 +33,36 @@ export default function SeatPicker({ configured, children, intro }: { configured
   const [highlight, setHighlight] = useState<number>()
   const [id, setId] = useState('')
   const [board, setBoard] = useState<Board>()
+  const [edges, setEdges] = useState({ start: true, end: false })
+  const updateEdges = useCallback((track: HTMLDivElement) => {
+    const max = track.scrollWidth - track.clientWidth
+    const start = track.scrollLeft <= 1
+    const end = max - track.scrollLeft <= 1
+    setEdges(prev => prev.start === start && prev.end === end ? prev : { start, end })
+  }, [])
+
+  const attachRail = useCallback((track: HTMLDivElement | null) => {
+    rail.current = track
+    if (!track) return
+    updateEdges(track)
+    const observer = typeof ResizeObserver !== 'undefined'
+      ? new ResizeObserver(() => updateEdges(track)) : null
+    observer?.observe(track)
+    return () => {
+      observer?.disconnect()
+      rail.current = null
+    }
+  }, [updateEdges])
+
+  function stepCoach(direction: number) {
+    const track = rail.current
+    if (!track) return
+    const first = track.children[0].getBoundingClientRect().left
+    const positions = Array.from(track.children, coach => coach.getBoundingClientRect().left - first)
+    if (direction < 0) positions.reverse()
+    const left = positions.find(x => (x - track.scrollLeft) * direction > 1)
+    if (left !== undefined) track.scrollTo({ left })
+  }
   const [selected, setSelected] = useState<number[]>([])
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState('')
@@ -44,7 +75,8 @@ export default function SeatPicker({ configured, children, intro }: { configured
   const refreshing = useRef(false)
   const [warning, setWarning] = useState('')
   const playing = !!board && !board.mine.length
-  const demo = process.env.NODE_ENV === 'development' && /^DEMO(2|20)$/i.test(id)
+  const trial = useRef<Board | null>(null)
+  const demo = !!board?.trial || process.env.NODE_ENV === 'development' && /^DEMO(2|20)$/i.test(id)
 
   const load = useCallback((seats?: number[], finish = false, refresh = false) => {
     if (refresh && refreshing.current) return
@@ -59,7 +91,16 @@ export default function SeatPicker({ configured, children, intro }: { configured
     pending.current = pending.current.then(async () => {
       if (seq !== version.current) return
       try {
-        const response = await fetch('/api/christmas-draw', {
+        if (!seats && !refresh && /^ET-[A-F0-9]{16}$/i.test(id.trim()) && Date.now() < trialEnd) {
+          const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(id.trim().toUpperCase()))
+          const hash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('')
+          if (hash === '1db478778f07e61c380b612dec5a4b8830225a2e022cb2d709afe2f7a29d7b42') {
+            trial.current = { trial: true, name: 'Alex', allowance: 20, held: [], mine: [], remaining: 0, taken: [], problem: null }
+          }
+        }
+        const response = trial.current
+          ? Response.json(updateTrial(trial.current, deadline.current, seats, finish))
+          : await fetch('/api/christmas-draw', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ id, seats, finish }), signal: AbortSignal.timeout(11000),
         })
@@ -127,7 +168,12 @@ export default function SeatPicker({ configured, children, intro }: { configured
   }, [playing, demo, load])
 
   const preview = process.env.NODE_ENV === 'development'
-  const closed = !configured && !preview
+  const [trialOpen, setTrialOpen] = useState(false)
+  useEffect(() => {
+    const timer = window.setTimeout(() => setTrialOpen(Date.now() < trialEnd), 0)
+    return () => window.clearTimeout(timer)
+  }, [])
+  const closed = !configured && !preview && !trialOpen
   const chosen = board?.mine.length ? board.mine : selected
   const selectedCoaches = new Set(chosen.map(n => Math.floor((n - 1) / 50)))
   const availability = Array<number>(10).fill(50)
@@ -157,65 +203,79 @@ export default function SeatPicker({ configured, children, intro }: { configured
             <p>Every time you’ve trusted us to get your people where they need to be, you’ve given our team a reason to be proud. This Christmas, we’d love to give a little back. Thank you for choosing Everydays Travel.</p>
             <p>With warmest wishes, <i>Thaya</i></p>
           </header>
-          <nav className={styles.chips} aria-label="Jump to coach">
-            {availability.map((count, index) => (
-              <button key={index} data-selected={selectedCoaches.has(index)}
-                aria-label={`Coach ${index + 1} ${count} ${count === 1 ? 'seat' : 'seats'} available${selectedCoaches.has(index) ? ', contains your seats' : ''}`}
-                onClick={() => {
-                  window.clearTimeout(glowTimer.current)
-                  setLimitTip(undefined)
-                  setHighlight(index)
-                  glowTimer.current = window.setTimeout(() => setHighlight(undefined), 1400)
-                  const track = rail.current
-                  if (!track) return
-                  const left = track.children[index].getBoundingClientRect().left - track.children[0].getBoundingClientRect().left
-                  track.scrollTo({ left })
-                }}>
-                Coach {index + 1}
-                <span>{count} {count === 1 ? 'seat' : 'seats'} available</span>
-              </button>
-            ))}
+          <nav className={styles.navigation} aria-label="Jump to coach">
+            <div className={styles.chips}>
+              {availability.map((count, index) => (
+                <button key={index} data-selected={selectedCoaches.has(index)}
+                  aria-label={`Coach ${index + 1} ${count} ${count === 1 ? 'seat' : 'seats'} available${selectedCoaches.has(index) ? ', contains your seats' : ''}`}
+                  onClick={() => {
+                    window.clearTimeout(glowTimer.current)
+                    setLimitTip(undefined)
+                    setHighlight(index)
+                    glowTimer.current = window.setTimeout(() => setHighlight(undefined), 1400)
+                    const track = rail.current
+                    if (!track) return
+                    const left = track.children[index].getBoundingClientRect().left - track.children[0].getBoundingClientRect().left
+                    track.scrollTo({ left })
+                  }}>
+                  Coach {index + 1}
+                  <span>{count} {count === 1 ? 'seat' : 'seats'} available</span>
+                </button>
+              ))}
+            </div>
           </nav>
-          <div ref={rail} className={styles.rail}>
-            {Array.from({ length: 10 }, (_, index) => (
-              <fieldset key={index} className={styles.coach} data-highlight={highlight === index} disabled={busy || !!board.mine.length}>
-                <legend>Coach {index + 1}</legend>
-                <div className={styles.cabin} />
-                <div className={styles.deck}>
-                {Array.from({ length: 50 }, (_, column) => {
-                  const number = index * 50 + column + 1
-                  const active = chosen.includes(number)
-                  const taken = board.taken.includes(number)
-                  return (
-                    <button key={number} className={styles.seat} aria-pressed={active}
-                      aria-label={'Seat ' + number + (taken ? ', taken' : '')}
-                      disabled={taken}
-                      aria-describedby={limitTip?.seat === number ? 'seat-limit' : undefined}
-                      onKeyDown={e => { if (e.key === 'Escape') setLimitTip(undefined) }}
-                      data-taken={taken}
-                      onClick={e => {
-                        if (!active && chosen.length >= board.allowance) {
-                          showLimit(e.currentTarget, number)
-                          return
-                        }
-                        setLimitTip(undefined)
-                        const next = active ? chosen.filter(n => n !== number) : [...chosen, number]
-                        setSelected(next)
-                        load(next)
-                      }}>
-                      {number}
-                      {limitTip?.seat === number && (
-                        <span role="tooltip" id="seat-limit" className={styles.limitTip}
-                          data-below={limitTip.below} style={{ marginLeft: limitTip.offset }}>
-                          You have selected {chosen.length}/{board.allowance} seats
-                        </span>
-                      )}
-                    </button>
-                  )
-                })}
-                </div>
-              </fieldset>
-            ))}
+          <div className={styles.coachView}>
+            <div className={styles.arrows}>
+              <button type="button" className={styles.arrow} aria-label="Previous coach" disabled={edges.start} onClick={() => stepCoach(-1)}>
+                <ChevronLeft size={22} aria-hidden="true" />
+              </button>
+              <button type="button" className={styles.arrow} aria-label="Next coach" disabled={edges.end} onClick={() => stepCoach(1)}>
+                <ChevronRight size={22} aria-hidden="true" />
+              </button>
+            </div>
+            <div ref={attachRail} className={styles.rail}
+              onScroll={event => updateEdges(event.currentTarget)}
+              onScrollEnd={event => updateEdges(event.currentTarget)}>
+              {Array.from({ length: 10 }, (_, index) => (
+                <fieldset key={index} className={styles.coach} data-highlight={highlight === index} disabled={busy || !!board.mine.length}>
+                  <legend>Coach {index + 1}</legend>
+                  <div className={styles.cabin} />
+                  <div className={styles.deck}>
+                  {Array.from({ length: 50 }, (_, column) => {
+                    const number = index * 50 + column + 1
+                    const active = chosen.includes(number)
+                    const taken = board.taken.includes(number)
+                    return (
+                      <button key={number} className={styles.seat} aria-pressed={active}
+                        aria-label={'Seat ' + number + (taken ? ', taken' : '')}
+                        disabled={taken}
+                        aria-describedby={limitTip?.seat === number ? 'seat-limit' : undefined}
+                        onKeyDown={e => { if (e.key === 'Escape') setLimitTip(undefined) }}
+                        data-taken={taken}
+                        onClick={e => {
+                          if (!active && chosen.length >= board.allowance) {
+                            showLimit(e.currentTarget, number)
+                            return
+                          }
+                          setLimitTip(undefined)
+                          const next = active ? chosen.filter(n => n !== number) : [...chosen, number]
+                          setSelected(next)
+                          load(next)
+                        }}>
+                        {number}
+                        {limitTip?.seat === number && (
+                          <span role="tooltip" id="seat-limit" className={styles.limitTip}
+                            data-below={limitTip.below} style={{ marginLeft: limitTip.offset }}>
+                            You have selected {chosen.length}/{board.allowance} seats
+                          </span>
+                        )}
+                      </button>
+                    )
+                  })}
+                  </div>
+                </fieldset>
+              ))}
+            </div>
           </div>
           <a className={styles.terms} href="/christmas/draw/terms" target="_blank" rel="noopener noreferrer">
             By confirming your seats, you agree to the Christmas Coach Draw terms and conditions.
@@ -238,4 +298,24 @@ export default function SeatPicker({ configured, children, intro }: { configured
       )}
     </section>
   )
+}
+
+// Temporary UI test. Each mounted picker owns its board and never sends trial picks.
+const trialEnd = Date.parse('2026-12-15T19:00:00Z')
+
+function updateTrial(board: Board, deadline: number, seats?: number[], finish = false) {
+  if (board.mine.length) return board
+  const left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000))
+  board.problem = null
+  if (finish && left && seats?.length === board.allowance) {
+    board.mine = seats
+    board.held = []
+  } else if (deadline && !left) {
+    board.held = []
+    board.problem = 'expired'
+  } else if (seats) {
+    board.held = seats
+  }
+  board.remaining = board.held.length ? left || 600 : 0
+  return board
 }

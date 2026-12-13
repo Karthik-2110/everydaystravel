@@ -20,6 +20,28 @@ it('maps all 500 coach seats and locks confirmed seats across invitations', asyn
     const coach = screen.getByRole('group', { name: 'Coach 3' })
     const track = coach.parentElement!
     track.scrollTo = vi.fn()
+    Object.defineProperties(track, { scrollWidth: { value: 3680 }, clientWidth: { value: 368 } })
+    vi.spyOn(track.children[1], 'getBoundingClientRect').mockReturnValue(new DOMRect(368, 220, 344, 1100))
+    fireEvent.scroll(track)
+    const previous = screen.getByLabelText('Previous coach')
+    const next = screen.getByLabelText('Next coach')
+    expect(previous).toBeDisabled()
+    fireEvent.click(next)
+    expect(track.scrollTo).toHaveBeenLastCalledWith({ left: 368 })
+    track.scrollLeft = 368
+    fireEvent.scroll(track)
+    expect(previous).toBeEnabled()
+    expect(next).toBeEnabled()
+    fireEvent.click(previous)
+    expect(track.scrollTo).toHaveBeenLastCalledWith({ left: 0 })
+    track.scrollLeft = 3312
+    fireEvent.scroll(track)
+    expect(next).toBeDisabled()
+    expect(previous).toBeEnabled()
+    track.scrollLeft = 0
+    fireEvent.scroll(track)
+    expect(previous).toBeDisabled()
+    expect(next).toBeEnabled()
     vi.spyOn(coach, 'getBoundingClientRect').mockReturnValue(new DOMRect(736, 220, 344, 1100))
     vi.useFakeTimers()
     fireEvent.click(screen.getByRole('button', { name: /^Coach 3/ }))

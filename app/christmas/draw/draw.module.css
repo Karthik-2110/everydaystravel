@@ -39,20 +39,53 @@
 }
 .gold:disabled { opacity: .55; }
 .page > div:has(.rail) { max-width: none; }
+html:has(.coachView), .chips, .rail {
+  scrollbar-width: none;
+}
+html:has(.coachView)::-webkit-scrollbar,
+.chips::-webkit-scrollbar,
+.rail::-webkit-scrollbar {
+  display: none;
+}
 .chips, .rail {
   margin-inline: -16px;
   overflow-x: auto;
   scroll-padding-inline: 16px;
-  scrollbar-width: thin;
-  scrollbar-color: #e8bc76 #161a29;
 }
 .chips {
-  margin-top: 24px;
+  margin-inline: 0;
   display: flex;
   justify-content: safe center;
   gap: 10px;
   padding: 10px 16px 12px;
-  margin-bottom: 10px;
+}
+.coachView { position: relative; }
+.arrows {
+  position: sticky;
+  top: calc(50dvh - 22px);
+  z-index: 15;
+  display: flex;
+  justify-content: space-between;
+  margin: 0 -12px -44px;
+  pointer-events: none;
+}
+.arrow {
+  pointer-events: auto;
+  background: #0c0f1cf5;
+  box-shadow: 0 2px 12px #0008;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid #efc47f99;
+  color: #ffda99;
+  cursor: pointer;
+}
+.arrow:disabled { opacity: .32; cursor: default; }
+.arrow:enabled:is(:hover, :focus-visible) {
+  border-color: #efc47f;
+  box-shadow: 0 0 12px #efc47f35;
 }
 .chips button {
   flex: none;
@@ -225,7 +258,8 @@
 .letter h1 { font: inherit; font-size: 1.65em; color: #efc47f; }
 .letter p { margin-top: 12px; }
 .letter i { color: #efc47f; font-size: 1.18em; }
-.chips {
+.navigation {
+  margin: 24px -16px 10px;
   position: sticky;
   top: var(--site-nav-height);
   z-index: 20;
@@ -234,11 +268,10 @@
 }
 .seat { scroll-margin-block: 200px 130px; }
 .dock {
-  position: fixed;
+  position: sticky;
   z-index: 30;
   bottom: calc(16px + env(safe-area-inset-bottom));
-  left: 50%;
-  transform: translateX(-50%);
+  margin-inline: auto;
   width: max-content;
   max-width: calc(100% - 20px);
   padding: 6px;
