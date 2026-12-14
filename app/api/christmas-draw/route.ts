@@ -28,7 +28,7 @@ export async function POST(request: Request) {
     const response = await fetch(`https://${project}/rest/v1/rpc/draw_play`, {
       method: 'POST',
       headers: { apikey: publishableKey, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ secret, code: id, picks: seats ?? null, finish }),
+      body: JSON.stringify({ secret, code: id.toUpperCase(), picks: seats ?? null, finish }),
       cache: 'no-store', signal: AbortSignal.timeout(8000),
     })
     if (!response.ok) return fail(503)

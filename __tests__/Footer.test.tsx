@@ -88,6 +88,7 @@ describe('Footer', () => {
   it('renders copyright notice', () => {
     render(<Footer />)
     expect(screen.getByText(/© 2026 Everydays Travel/)).toBeInTheDocument()
+    expect(screen.getByText(/unauthorised copying may result in legal action/i)).toBeInTheDocument()
     expect(screen.getByText(/all rights reserved/i)).toBeInTheDocument()
   })
 })

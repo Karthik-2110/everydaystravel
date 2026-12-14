@@ -13,6 +13,9 @@ const nextConfig: NextConfig = {
   images: {
     deviceSizes: [480, 640, 800, 960, 1200, 1600, 1920],
   },
+  async redirects() {
+    return [{ source: '/christmas', destination: '/', permanent: true }]
+  },
   async headers() {
     return [{
       source: '/media/fleet/:file',

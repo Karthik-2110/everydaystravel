@@ -1,3 +1,4 @@
+import Footer from '@/app/components/Footer'
 import Link from "next/link"
 import { Roboto_Serif } from 'next/font/google'
 import Navbar from '../../components/Navbar'
@@ -14,7 +15,7 @@ export const metadata = {
 const steps = [
   {
     title: 'Enter your ID',
-    detail: 'Use the private ID in your invitation email to see how many seats you can choose.',
+    detail: 'Enter the client ID from your email to see and access the lucky seats you’ve earned based on how much you spent with us in 2026.',
   },
   {
     title: 'Pick your seats',
@@ -42,7 +43,7 @@ export default function ChristmasDraw() {
           <SeatPicker configured={configured} intro={
             <header className={styles.invitation}>
               <p className={styles.kicker}>By invitation only</p>
-              <h1 className={heading.className}>Christmas <em>Coach Draw</em></h1>
+              <h1>Christmas <span>Coach Draw</span></h1>
               <p>Four winners will share £2,000 in coach hire credit.</p>
             </header>
           }>
@@ -75,6 +76,7 @@ export default function ChristmasDraw() {
           </SeatPicker>
         </div>
       </main>
+      <Footer />
     </>
   )
 }

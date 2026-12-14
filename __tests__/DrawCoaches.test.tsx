@@ -1,7 +1,11 @@
 import { expect, it, vi } from 'vitest'
 import { act, waitFor, render, screen, fireEvent } from '@testing-library/react'
+import Receipt from '../app/christmas/draw/success/Receipt'
 import SeatPicker from '../app/christmas/draw/SeatPicker'
 import { POST } from '../app/api/christmas-draw/route'
+
+const router = vi.hoisted(() => ({ replace: vi.fn() }))
+vi.mock('next/navigation', () => ({ useRouter: () => router }))
 
 it('maps all 500 coach seats and locks confirmed seats across invitations', async () => {
   vi.stubEnv('NODE_ENV', 'development')
@@ -11,7 +15,7 @@ it('maps all 500 coach seats and locks confirmed seats across invitations', asyn
     const mount = () => render(<SeatPicker configured={false}>Rules</SeatPicker>)
     const firstView = mount()
     function play(id: string) {
-      fireEvent.change(screen.getByLabelText('Invitation ID'), { target: { value: id } })
+      fireEvent.change(screen.getByLabelText('Client ID'), { target: { value: id } })
       fireEvent.click(screen.getByText('Enter the draw'))
     }
     play('DEMO2')
@@ -20,13 +24,15 @@ it('maps all 500 coach seats and locks confirmed seats across invitations', asyn
     const coach = screen.getByRole('group', { name: 'Coach 3' })
     const track = coach.parentElement!
     track.scrollTo = vi.fn()
-    Object.defineProperties(track, { scrollWidth: { value: 3680 }, clientWidth: { value: 368 } })
+    Object.defineProperties(track, { scrollWidth: { value: 3680 }, clientWidth: { value: 368, configurable: true } })
     vi.spyOn(track.children[1], 'getBoundingClientRect').mockReturnValue(new DOMRect(368, 220, 344, 1100))
     fireEvent.scroll(track)
     const previous = screen.getByLabelText('Previous coach')
     const next = screen.getByLabelText('Next coach')
     expect(previous).toBeDisabled()
+    expect(track).not.toHaveAttribute('data-centered')
     fireEvent.click(next)
+    expect(track).toHaveAttribute('data-centered', 'true')
     expect(track.scrollTo).toHaveBeenLastCalledWith({ left: 368 })
     track.scrollLeft = 368
     fireEvent.scroll(track)
@@ -42,7 +48,10 @@ it('maps all 500 coach seats and locks confirmed seats across invitations', asyn
     fireEvent.scroll(track)
     expect(previous).toBeDisabled()
     expect(next).toBeEnabled()
-    vi.spyOn(coach, 'getBoundingClientRect').mockReturnValue(new DOMRect(736, 220, 344, 1100))
+    // On a wide screen the coach centre should land at x=600, even mid-scroll.
+    Object.defineProperty(track, 'clientWidth', { value: 1200 })
+    track.scrollLeft = 368
+    vi.spyOn(coach, 'getBoundingClientRect').mockReturnValue(new DOMRect(796, 220, 344, 1100))
     vi.useFakeTimers()
     fireEvent.click(screen.getByRole('button', { name: /^Coach 3/ }))
     expect(track.scrollTo).toHaveBeenCalledWith({ left: 736 })
@@ -54,7 +63,9 @@ it('maps all 500 coach seats and locks confirmed seats across invitations', asyn
     expect(seats.map(seat => seat.textContent)).toEqual(Array.from({ length: 500 }, (_, i) => String(i + 1)))
     expect(screen.getByText('50')).toBeEnabled()
     expect(screen.getByText('51')).toBeEnabled()
+    expect(screen.getByText('500')).toHaveAttribute('data-hint', 'Click to select')
     fireEvent.click(screen.getByText('500'))
+    expect(screen.getByText('500')).not.toHaveAttribute('data-hint')
     fireEvent.click(screen.getByText('1'))
     expect(screen.getAllByText('49 seats available')).toHaveLength(2)
     const first = screen.getByRole('button', { name: /^Coach 1 49/ })
@@ -64,31 +75,71 @@ it('maps all 500 coach seats and locks confirmed seats across invitations', asyn
     expect(first).toHaveAttribute('data-selected', 'false')
     fireEvent.click(screen.getByText('1'))
     const extra = screen.getByText('255')
+    expect(extra).not.toHaveAttribute('data-hint')
     extra.animate = vi.fn()
     fireEvent.click(extra)
     expect(extra.animate).toHaveBeenCalledOnce()
     expect(extra).toHaveAttribute('aria-pressed', 'false')
     expect(screen.getByRole('tooltip')).toHaveTextContent('You have selected 2/2 seats')
-    const confirm = screen.getByRole('button', { name: /Confirm Seats/ })
+    const confirm = screen.getByRole('button', { name: 'Reserve 2 Lucky Seats' })
     await waitFor(() => expect(confirm).toBeEnabled())
     fireEvent.click(confirm)
-    await screen.findByText('Your entry is confirmed')
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith('/christmas/draw/success'))
     firstView.unmount()
+    const receipt = render(<Receipt />)
+    expect(screen.getAllByRole('group').map(group => group.querySelector('legend')?.textContent)).toEqual(['Coach 1', 'Coach 10'])
+    expect(receipt.container.querySelectorAll('[data-confirmed]')).toHaveLength(100)
+    expect([...receipt.container.querySelectorAll('[data-confirmed=true]')].map(node => node.textContent)).toEqual(['Seat 1', 'Seat 500'])
+    expect(screen.getByRole('heading', { name: 'Your 2 Lucky Seats' })).toBeVisible()
+    expect(screen.queryByText('First prize')).toBeNull()
+    const heading = screen.getByRole('heading', { level: 1, name: 'Congratulations!' })
+    expect(heading.compareDocumentPosition(screen.getByText('Share your experience')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(screen.queryByText(/On Google Maps|review is optional/)).toBeNull()
+    expect(screen.getByRole('link', { name: 'Leave a Google review' })).toHaveAttribute('target', '_blank')
+    const row = screen.getByRole('region', { name: 'Selected coaches' })
+    Object.defineProperties(row, { scrollWidth: { value: 568 }, clientWidth: { value: 292 } })
+    row.scrollTo = vi.fn()
+    vi.spyOn(row.children[1], 'getBoundingClientRect').mockReturnValue(new DOMRect(276, 0, 260, 900))
+    fireEvent.scroll(row)
+    fireEvent.click(screen.getByLabelText('Next coach'))
+    expect(row.scrollTo).toHaveBeenCalledWith({ left: 276 })
+    row.scrollLeft = 276
+    fireEvent.scroll(row)
+    expect(screen.getByLabelText('Next coach')).toBeDisabled()
+    fireEvent.click(screen.getByLabelText('Previous coach'))
+    expect(row.scrollTo).toHaveBeenLastCalledWith({ left: 0 })
+    receipt.unmount()
+    sessionStorage.clear()
     mount()
     play('DEMO20')
-    await screen.findByText('0/20')
+    await screen.findByText('0/20 seats selected')
+    expect(screen.queryByRole('button', { name: 'Reserve 20 Lucky Seats' })).toBeNull()
     expect(screen.getAllByText('49 seats available')).toHaveLength(2)
     expect(screen.getByText('500')).toBeDisabled()
+    expect(screen.getByRole('timer')).toHaveTextContent('10:00')
+    expect(screen.queryByText(/random seats/)).toBeNull()
     expect(screen.getByText('1')).toBeDisabled()
     expect(screen.getByText('255')).toBeEnabled()
-    for (let n = 2; n <= 21; n++) fireEvent.click(screen.getByText(String(n)))
+    fireEvent.click(screen.getByText('2'))
+    expect(screen.getByText('1/20 seats selected').parentElement).toContainElement(screen.getByText('Select 19 random seats'))
+    for (let n = 3; n <= 21; n++) fireEvent.click(screen.getByText(String(n)))
     fireEvent.click(screen.getByText('22'))
     expect(screen.getByRole('tooltip')).toHaveTextContent('You have selected 20/20 seats')
     fireEvent.click(screen.getByText('2'))
     expect(screen.queryByRole('tooltip')).toBeNull()
-    fireEvent.click(screen.getByText('22'))
-    expect(screen.getByText('22')).toHaveAttribute('aria-pressed', 'true')
-    await waitFor(() => expect(screen.getByText('20/20').closest('button')).toBeEnabled())
+    const random = screen.getByRole('button', { name: 'Select 1 random seat' })
+    await waitFor(() => expect(random).toBeEnabled())
+    fireEvent.click(random)
+    expect(screen.getByText('3')).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.queryByText('20/20')).toBeNull()
+    expect(screen.queryByRole('timer')).toBeNull()
+    expect(random).not.toBeInTheDocument()
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Reserve 20 Lucky Seats' })).toBeEnabled())
+    fireEvent.click(screen.getByRole('button', { name: 'Start Over' }))
+    expect(await screen.findByText('0/20 seats selected')).toBeVisible()
+    expect(screen.getByText('3')).toHaveAttribute('aria-pressed', 'false')
+    expect(screen.getByText('1')).toBeDisabled()
+    expect(screen.queryByText('Reserve 20 Lucky Seats')).toBeNull()
   } finally {
     vi.useRealTimers()
     vi.unstubAllGlobals()
@@ -101,13 +152,51 @@ it('keeps the invitation form usable after a failed request', async () => {
     .mockResolvedValueOnce(Response.json({ name: 'Jo', allowance: 2, taken: [], mine: [], held: [], remaining: 0 })))
   try {
     const view = render(<SeatPicker configured>Rules</SeatPicker>)
-    fireEvent.change(view.getByLabelText('Invitation ID'), { target: { value: 'DEMO2' } })
+    fireEvent.change(view.getByLabelText('Client ID'), { target: { value: 'DEMO2' } })
     fireEvent.click(view.getByText('Enter the draw'))
     await view.findByText('Unable to connect. Please try again.')
-    expect(view.getByLabelText('Invitation ID')).toHaveValue('DEMO2')
+    expect(view.getByLabelText('Client ID')).toHaveValue('DEMO2')
     fireEvent.click(view.getByText('Enter the draw'))
     await view.findByText('Dear Jo,')
   } finally {
     vi.unstubAllGlobals()
+  }
+})
+
+it('uses the singular heading for one confirmed seat', () => {
+  const view = render(<Receipt confirmed={[42]} />)
+  expect(view.getByRole('heading', { name: 'Your 1 Lucky Seat' })).toBeVisible()
+  view.unmount()
+})
+
+it('shares a named invitation with the homepage link', async () => {
+  const share = vi.fn().mockResolvedValue(undefined)
+  const view = render(<Receipt confirmed={[42]} name="Alex" />)
+  try {
+    vi.stubGlobal('navigator', { share })
+    fireEvent.click(view.getByRole('button', { name: 'Share invite' }))
+    expect(share.mock.calls[0][0].text).toContain('Hi, it’s Alex!')
+    expect(share.mock.calls[0][0].text).toMatch(/https:\/\/everydaystravel\.co\.uk$/)
+    expect(share.mock.calls[0][0].text).not.toContain('42')
+  } finally {
+    vi.unstubAllGlobals()
+    view.unmount()
+  }
+})
+
+it('copies the full invitation from the saved receipt when native sharing is unavailable', async () => {
+  const writeText = vi.fn().mockResolvedValue(undefined)
+  sessionStorage.setItem('draw-confirmed-seats', JSON.stringify({ seats: [17], name: 'Jo' }))
+  const view = render(<Receipt />)
+  try {
+    vi.stubGlobal('navigator', { clipboard: { writeText } })
+    fireEvent.click(view.getByRole('button', { name: 'Share invite' }))
+    await view.findByText(/Invitation copied/)
+    expect(writeText.mock.calls[0][0]).toContain('Hi, it’s Jo!')
+    expect(writeText.mock.calls[0][0]).toMatch(/https:\/\/everydaystravel\.co\.uk$/)
+  } finally {
+    vi.unstubAllGlobals()
+    sessionStorage.clear()
+    view.unmount()
   }
 })

@@ -104,7 +104,20 @@ export function quoteConfirmation(quote: QuoteDetails) {
     ['Passengers', passengers],
   ]
   if (detail(quote.promoCode)) outboundRows.push(['Promo code', detail(quote.promoCode)])
-  const [firstName] = detail(quote.fullName).split(/\s+/)
+  return brandedEmail(quote.fullName, copy, welcomeLine(passengers) + ' ',
+    journeyCard(isReturn ? 'Getting there' : 'Your journey', outboundRows) +
+    (isReturn ? journeyCard('Coming back', returnRows) : ''))
+}
+
+export function drawEmail(name: string, heading: string, response: string, rows: JourneyRows, action?: { label: string; path: string }) {
+  return brandedEmail(name, {
+    subject: heading + ' | Everydays Travel', heading, preheader: response, response,
+    closing: 'If you have any questions, reply to this email and we’ll be happy to help.',
+  }, '', journeyCard('Christmas Coach Draw', rows), action)
+}
+
+function brandedEmail(fullName: unknown, copy: typeof COPY.oneWay, intro: string, cards: string, action?: { label: string; path: string }) {
+  const [firstName] = detail(fullName).split(/\s+/)
   const greeting = firstName ? `Hi ${firstName},` : 'Hello,'
   const html = `<!doctype html>
 <html lang="en">
@@ -118,9 +131,9 @@ export function quoteConfirmation(quote: QuoteDetails) {
 <tr><td style="padding:26px 28px 24px;">
 <h1 style="font-size:28px;line-height:1.2;margin:0 0 20px;">${copy.heading}</h1>
 <p style="margin:0 0 12px;">${escapeHtml(greeting)}</p>
-<p style="margin:0 0 20px;">${welcomeLine(passengers)} ${copy.response}</p>
-${journeyCard(isReturn ? 'Getting there' : 'Your journey', outboundRows)}
-${isReturn ? journeyCard('Coming back', returnRows) : ''}
+<p style="margin:0 0 20px;">${intro}${copy.response}</p>
+${cards}
+${action ? `<p><a href="${WEBSITE}${escapeHtml(action.path)}" style="color:#273958;font-weight:bold;">${escapeHtml(action.label)}</a></p>` : ''}
 <p style="margin:18px 0 0;">${copy.closing}</p>
 <p style="margin:24px 0 0;">In the meantime, feel free to <a href="${WEBSITE}/gallery" style="color:#273958;font-weight:bold;">take a look at our gallery</a>.</p>
 <p style="margin:24px 0 0;">Warm wishes,<br><strong>The Everydays Travel Team</strong></p>

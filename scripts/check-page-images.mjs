@@ -31,7 +31,8 @@ for (const page of pages) {
     for (const el of doc.querySelectorAll('img, picture source, video[poster], link[as="image"]')) {
       checkSource(el.getAttribute('poster') ?? el.getAttribute('src') ?? el.getAttribute('href'), page)
       const candidates = el.getAttribute('srcset') ?? el.getAttribute('imagesrcset') ?? ''
-      for (const candidate of candidates.split(',')) {
+      // ImageKit transformation parameters contain commas within each URL.
+      for (const candidate of candidates.split(/,\s+|,(?=(?:https?:)?\/)/)) {
         if (candidate.trim()) checkSource(candidate.trim().split(/\s+/)[0], page)
       }
     }

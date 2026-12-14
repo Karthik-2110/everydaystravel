@@ -94,10 +94,11 @@ export interface QuoteFormProps {
    */
   variant?: 'panel' | 'compact'
   docked?: boolean
+  onFestiveQuote?: () => void
   onMinimize?: () => void
 }
 
-export default function QuoteForm({ variant = 'panel', docked = false, onMinimize }: QuoteFormProps = {}) {
+export default function QuoteForm({ variant = 'panel', docked = false, onFestiveQuote, onMinimize }: QuoteFormProps = {}) {
   const verification = useHumanVerification()
   const compact = variant === 'compact'
   const eventOptionsId = useId()
@@ -121,7 +122,17 @@ export default function QuoteForm({ variant = 'panel', docked = false, onMinimiz
   const [travelDate, setTravelDate]   = useState('')
   const [pickupTime, setPickupTime]   = useState('')
   const [promoOverride, setPromoOverride] = useState<string>()
+  useEffect(() => {
+    if (!onFestiveQuote) return
+    function applyCoupon() {
+      setPromoOverride(FESTIVE_CODE)
+      onFestiveQuote?.()
+    }
+    window.addEventListener('apply-festive-quote', applyCoupon)
+    return () => window.removeEventListener('apply-festive-quote', applyCoupon)
+  }, [onFestiveQuote])
   const [eventType, setEventType]     = useState('')
+  const activePromo = promoOverride ?? (CHRISTMAS_EVENTS.includes(eventType) ? FESTIVE_CODE : '')
   const [customEventType, setCustomEventType] = useState('')
   const [returnPickup, setReturnPickup] = useState('')
   const [returnDropoff, setReturnDropoff] = useState('')
@@ -242,11 +253,13 @@ export default function QuoteForm({ variant = 'panel', docked = false, onMinimiz
 
         {/* ── Header ── */}
         <div className="grid grid-cols-[1fr_auto] items-center gap-y-3 mb-6">
-          <span
+          <span aria-live="polite"
             className="text-[#EBBA6F] font-medium text-[15px]"
             style={{ fontFamily: 'var(--font-body)' }}
           >
-            Plan your journey
+            {activePromo.trim().toUpperCase() === FESTIVE_CODE
+              ? `15% off on your journey · ${FESTIVE_CODE} applied`
+              : 'Plan your journey'}
           </span>
 
           <div className="col-span-full row-start-2">
@@ -358,7 +371,7 @@ export default function QuoteForm({ variant = 'panel', docked = false, onMinimiz
                 id={`${eventOptionsId}-input`}
                 ariaLabel="Event type"
                 value={eventType}
-                onChange={value => { setEventType(value); if (CHRISTMAS_EVENTS.includes(value)) setPromoOverride(undefined) }}
+                onChange={value => { setEventType(value); if (CHRISTMAS_EVENTS.includes(value) && promoOverride !== FESTIVE_CODE) setPromoOverride(undefined) }}
                 icon={PartyPopper}
                 placeholder="Select event type"
               >
@@ -530,7 +543,7 @@ export default function QuoteForm({ variant = 'panel', docked = false, onMinimiz
                     )}
                   </div>
 
-                  <PromoCodeField value={promoOverride ?? (CHRISTMAS_EVENTS.includes(eventType) ? FESTIVE_CODE : '')} onChange={setPromoOverride} />
+                  <PromoCodeField value={activePromo} onChange={setPromoOverride} />
                   <ReferralSourceField
                     labelClassName="[font-family:var(--font-ui)]"
                     selectClassName="pl-2.5 outline-none focus:border-[#EBBA6F] forced-colors:focus:outline"

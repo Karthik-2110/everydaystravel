@@ -16,7 +16,7 @@ export default function PromoCodeField({ value, onChange, defaultValue = '', cla
   const valid = code.trim().toUpperCase() === FESTIVE_CODE
   return (
     <label className="grid min-w-0 gap-1.5 text-white">
-      <span className="text-xs">Promo code (optional)</span>
+      <span className="text-xs">Promo code</span>
       <span className="relative">
         <input name="promoCode" value={code} onChange={event => (onChange ?? setTypedCode)(event.target.value)}
           maxLength={64} spellCheck={false} autoCapitalize="characters"

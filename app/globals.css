@@ -326,12 +326,6 @@ body:has(.quote-dock-modal) [data-slot="popover-content"] { z-index: 70; }
   .blog-quote-scroll { max-height: max(12rem, calc(100dvh - var(--site-header-sticky-top) - 120px)); }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  html:has(#christmas-quote) {
-    scroll-behavior: smooth;
-  }
-}
-
 /* Already-visible, cached photos keep their first paint. */
 @media (prefers-reduced-motion: no-preference) {
   img[data-photo-reveal="true"] {
@@ -402,4 +396,52 @@ body:has(.quote-dock-modal) [data-slot="popover-content"] { z-index: 70; }
 
 @media (prefers-reduced-motion: reduce) {
   .participate-control { transition: none; }
+}
+
+/* Slide the entire sheet without recalculating the folds during the reveal. */
+[aria-pressed="true"] > .festive-wrap {
+  transform: translateY(-80%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .festive-wrap {
+    transition: transform 600ms cubic-bezier(.25, .8, .25, 1);
+  }
+
+  .festive-burst {
+    position: absolute;
+    pointer-events: none;
+    width: clamp(72px, 10vw, 144px);
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    background: repeating-conic-gradient(#ffde88 0deg 3deg, transparent 3deg 30deg);
+    mask-image: radial-gradient(transparent 26%, black 48%, transparent 69%);
+    animation: festive-sparks 660ms ease-out both;
+  }
+
+  @keyframes festive-sparks {
+    from { transform: scale(.08); opacity: 0; }
+    18% { opacity: 1; }
+    to { transform: scale(1); opacity: 0; }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .draw-digit {
+    position: relative;
+    display: block;
+    animation: draw-digit-up 280ms cubic-bezier(.22, .75, .32, 1);
+  }
+
+  .draw-digit::before {
+    content: attr(data-before);
+    position: absolute;
+    bottom: 100%;
+    left: 0;
+  }
+
+  @keyframes draw-digit-up {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
 }

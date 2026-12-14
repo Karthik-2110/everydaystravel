@@ -1,14 +1,18 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { Snowflake, Timer } from 'lucide-react'
+import { useRouter } from 'next/navigation'
+import useCoachRail from './useCoachRail'
+import Receipt from './success/Receipt'
+import RequestCode from './RequestCode'
 import { project, publishableKey } from './project'
 import styles from './draw.module.css'
 
 type Board = { trial?: boolean; name: string | null; held: number[]; remaining: number; allowance: number; taken: number[]; mine: number[]; problem: string | null }
 
 export default function SeatPicker({ configured, children, intro }: { configured: boolean; children: ReactNode; intro?: ReactNode }) {
-  const rail = useRef<HTMLDivElement>(null)
+  const { rail, attachRail, updateEdges, arrows } = useCoachRail()
   const glowTimer = useRef<number | undefined>(undefined)
   const limitTimer = useRef<number | undefined>(undefined)
   const [limitTip, setLimitTip] = useState<{ seat: number; offset: number; below: boolean }>()
@@ -33,36 +37,6 @@ export default function SeatPicker({ configured, children, intro }: { configured
   const [highlight, setHighlight] = useState<number>()
   const [id, setId] = useState('')
   const [board, setBoard] = useState<Board>()
-  const [edges, setEdges] = useState({ start: true, end: false })
-  const updateEdges = useCallback((track: HTMLDivElement) => {
-    const max = track.scrollWidth - track.clientWidth
-    const start = track.scrollLeft <= 1
-    const end = max - track.scrollLeft <= 1
-    setEdges(prev => prev.start === start && prev.end === end ? prev : { start, end })
-  }, [])
-
-  const attachRail = useCallback((track: HTMLDivElement | null) => {
-    rail.current = track
-    if (!track) return
-    updateEdges(track)
-    const observer = typeof ResizeObserver !== 'undefined'
-      ? new ResizeObserver(() => updateEdges(track)) : null
-    observer?.observe(track)
-    return () => {
-      observer?.disconnect()
-      rail.current = null
-    }
-  }, [updateEdges])
-
-  function stepCoach(direction: number) {
-    const track = rail.current
-    if (!track) return
-    const first = track.children[0].getBoundingClientRect().left
-    const positions = Array.from(track.children, coach => coach.getBoundingClientRect().left - first)
-    if (direction < 0) positions.reverse()
-    const left = positions.find(x => (x - track.scrollLeft) * direction > 1)
-    if (left !== undefined) track.scrollTo({ left })
-  }
   const [selected, setSelected] = useState<number[]>([])
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState('')
@@ -74,6 +48,17 @@ export default function SeatPicker({ configured, children, intro }: { configured
   const version = useRef(0)
   const refreshing = useRef(false)
   const [warning, setWarning] = useState('')
+  const router = useRouter()
+  useEffect(() => {
+    if (!board?.mine.length) return
+    try {
+      sessionStorage.setItem('draw-confirmed-seats', JSON.stringify({ seats: board.mine, name: board.name }))
+    } catch {
+      // The inline receipt remains available when browser storage is blocked.
+      return
+    }
+    router.replace('/christmas/draw/success')
+  }, [board, router])
   const playing = !!board && !board.mine.length
   const trial = useRef<Board | null>(null)
   const demo = !!board?.trial || process.env.NODE_ENV === 'development' && /^DEMO(2|20)$/i.test(id)
@@ -109,7 +94,7 @@ export default function SeatPicker({ configured, children, intro }: { configured
           if ([400,403,410,429].includes(response.status)) {
             setBoard(undefined)
             setSelected([])
-            setNotice(response.status === 410 ? 'Entries have closed.' : response.status === 429 ? 'Please wait a minute before trying again.' : 'Please check your invitation ID.')
+            setNotice(response.status === 410 ? 'This invitation is not active.' : response.status === 429 ? 'Please wait a minute before trying again.' : 'Please check your client ID or request a code.')
             return
           }
           throw new Error('Unavailable')
@@ -175,6 +160,30 @@ export default function SeatPicker({ configured, children, intro }: { configured
   }, [])
   const closed = !configured && !preview && !trialOpen
   const chosen = board?.mine.length ? board.mine : selected
+  const remaining = (board?.allowance ?? 0) - chosen.length
+
+  const displaySeconds = seconds || (board?.held.length ? 0 : 600)
+
+  function selectRandom() {
+    if (!board || saving || busy || board.mine.length || remaining <= 0) return
+    const unavailable = new Set([...board.taken, ...chosen])
+    const pool = Array.from({ length: 500 }, (_, i) => i + 1).filter(n => !unavailable.has(n))
+    if (pool.length < remaining) {
+      setNotice('There aren’t enough available seats. Please try again shortly.')
+      return
+    }
+    const next = [...chosen]
+    while (next.length < board.allowance) {
+      const index = Math.floor(Math.random() * pool.length)
+      next.push(pool.splice(index, 1)[0])
+    }
+    setLimitTip(undefined)
+    setSelected(next)
+    load(next)
+  }
+
+  if (board?.mine.length) return <Receipt confirmed={board.mine} name={board.name} />
+
   const selectedCoaches = new Set(chosen.map(n => Math.floor((n - 1) / 50)))
   const availability = Array<number>(10).fill(50)
   for (const seat of [...(board?.taken ?? []), ...chosen]) {
@@ -186,12 +195,13 @@ export default function SeatPicker({ configured, children, intro }: { configured
         <>
           {intro}
           <form onSubmit={e => { e.preventDefault(); void load() }} className={styles.entry}>
-            <label htmlFor="invite" className="sr-only">Invitation ID</label>
-            <input id="invite" type="text" placeholder="Enter your invitation ID" autoComplete="off"
+            <label htmlFor="invite" className="sr-only">Client ID</label>
+            <input id="invite" type="text" placeholder="Enter your client ID" autoComplete="off"
               spellCheck={false} required maxLength={64} value={id} disabled={busy || closed}
               onChange={e => { setWarning(''); setId(e.target.value); setNotice('') }} />
             <button className={styles.gold} disabled={busy || closed}>{busy ? 'Checking…' : 'Enter the draw'}</button>
           </form>
+          <RequestCode />
           {preview && <p className="mt-3 text-sm text-white/70">Local preview · Try DEMO20 or DEMO2</p>}
           <p role="status" className="mt-3 text-[#ffda99]">{closed ? 'Entries haven’t opened yet.' : warning || notice}</p>
           {children}
@@ -202,6 +212,7 @@ export default function SeatPicker({ configured, children, intro }: { configured
             <h1>Dear {board.name || 'friend'},</h1>
             <p>Every time you’ve trusted us to get your people where they need to be, you’ve given our team a reason to be proud. This Christmas, we’d love to give a little back. Thank you for choosing Everydays Travel.</p>
             <p>With warmest wishes, <i>Thaya</i></p>
+            <div className={styles.ornament} aria-hidden="true"><Snowflake size={24} strokeWidth={1.4} /></div>
           </header>
           <nav className={styles.navigation} aria-label="Jump to coach">
             <div className={styles.chips}>
@@ -215,7 +226,10 @@ export default function SeatPicker({ configured, children, intro }: { configured
                     glowTimer.current = window.setTimeout(() => setHighlight(undefined), 1400)
                     const track = rail.current
                     if (!track) return
-                    const left = track.children[index].getBoundingClientRect().left - track.children[0].getBoundingClientRect().left
+                    track.dataset.centered = "true"
+                    const coach = track.children[index].getBoundingClientRect()
+                    const left = track.scrollLeft + coach.left - track.getBoundingClientRect().left
+                      + (coach.width - track.clientWidth) / 2
                     track.scrollTo({ left })
                   }}>
                   Coach {index + 1}
@@ -225,14 +239,7 @@ export default function SeatPicker({ configured, children, intro }: { configured
             </div>
           </nav>
           <div className={styles.coachView}>
-            <div className={styles.arrows}>
-              <button type="button" className={styles.arrow} aria-label="Previous coach" disabled={edges.start} onClick={() => stepCoach(-1)}>
-                <ChevronLeft size={22} aria-hidden="true" />
-              </button>
-              <button type="button" className={styles.arrow} aria-label="Next coach" disabled={edges.end} onClick={() => stepCoach(1)}>
-                <ChevronRight size={22} aria-hidden="true" />
-              </button>
-            </div>
+            {arrows}
             <div ref={attachRail} className={styles.rail}
               onScroll={event => updateEdges(event.currentTarget)}
               onScrollEnd={event => updateEdges(event.currentTarget)}>
@@ -251,6 +258,7 @@ export default function SeatPicker({ configured, children, intro }: { configured
                         disabled={taken}
                         aria-describedby={limitTip?.seat === number ? 'seat-limit' : undefined}
                         onKeyDown={e => { if (e.key === 'Escape') setLimitTip(undefined) }}
+                        data-hint={!taken && !active && !busy && !board.mine.length && chosen.length < board.allowance ? 'Click to select' : undefined}
                         data-taken={taken}
                         onClick={e => {
                           if (!active && chosen.length >= board.allowance) {
@@ -282,14 +290,28 @@ export default function SeatPicker({ configured, children, intro }: { configured
           </a>
           <div className={styles.dock}>
             {(warning || notice) && <p role="status">{warning || notice}</p>}
-            {board.mine.length ? <p role="status">Your entry is confirmed</p> : (
-              <div className={styles.controls}>
-                <span role="timer" aria-label="Time left to confirm">
-                  {seconds ? [Math.floor(seconds / 60), seconds % 60].map(n => String(n).padStart(2, '0')).join(':') : saving ? 'Holding…' : '10 min hold'}
+            {remaining > 0 && (
+              <div className={styles.progressChip}>
+                <span role="timer">
+                  <Timer size={16} aria-hidden="true" />
+                  {String(Math.floor(displaySeconds / 60)).padStart(2, '0')}:{String(displaySeconds % 60).padStart(2, '0')}
                 </span>
-                <button className={styles.gold} disabled={busy || saving || !!warning || !seconds || chosen.length !== board.allowance}
+                <span aria-live="polite">{chosen.length}/{board.allowance} seats selected</span>
+                {chosen.length > 0 && (
+                  <button type="button" disabled={saving || busy} onClick={selectRandom}>
+                    Select {remaining} random {remaining === 1 ? 'seat' : 'seats'}
+                  </button>
+                )}
+              </div>
+            )}
+            {!board.mine.length && chosen.length === board.allowance && (
+              <div className={styles.actions}>
+                <button type="button" className={styles.random} disabled={busy || saving} onClick={() => load([])}>
+                  Start Over
+                </button>
+                <button className={styles.gold} disabled={busy || saving || !!warning || !seconds}
                   onClick={() => load(selected, true)}>
-                  {busy ? 'Confirming…' : 'Confirm Seats'} <span>{chosen.length}/{board.allowance}</span>
+                  {busy ? 'Confirming…' : `Reserve ${chosen.length} Lucky ${chosen.length === 1 ? 'Seat' : 'Seats'}`}
                 </button>
               </div>
             )}

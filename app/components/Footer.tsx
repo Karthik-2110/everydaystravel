@@ -1,3 +1,4 @@
+import CopyrightNotice from './CopyrightNotice'
 import { HERO_POSTER } from '@/app/lib/imagekit-gallery'
 import Image from '@/app/components/SiteImage'
 import { Phone, Mail, Clock, MapPin, ArrowRight, ArrowUpRight } from 'lucide-react'
@@ -348,13 +349,7 @@ export default function Footer() {
       <div className="relative bg-[#06080F]">
         <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#EBBA6F]/20 to-transparent" />
         <div className="site-container py-5">
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-2">
-            <p
-              className="text-white/25 text-[12px]"
-              style={{ fontFamily: 'var(--font-body)' }}
-            >
-              © 2026 Everydays Travel. All rights reserved
-            </p>
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-2">
             <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
               {LEGAL_LINKS.map(({ label, href }, i) => (
                 <div key={href} className="flex items-center gap-4">
@@ -377,6 +372,7 @@ export default function Footer() {
             </div>
           </div>
         </div>
+        <CopyrightNotice />
       </div>
 
     </footer>

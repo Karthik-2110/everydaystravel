@@ -1,4 +1,4 @@
-// node scripts/prepare-fleet-media.mjs <directory matching R2> [object-key ...]
+// node scripts/prepare-fleet-media.mjs <source-media-directory> [object-key ...]
 // With no keys, rebuild the existing catalogue. Run offline before deploying.
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
 
 const [originals, ...keys] = process.argv.slice(2)
-if (!originals) throw new Error('Pass the directory containing the original R2 object paths.')
+if (!originals) throw new Error('Pass the source directory containing the original media files.')
 const root = fileURLToPath(new URL('../', import.meta.url))
 const manifestFile = path.join(root, 'app/lib/fleet-media-manifest.json')
 const manifest = JSON.parse(await readFile(manifestFile, 'utf8'))

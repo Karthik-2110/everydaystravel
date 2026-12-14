@@ -1,5 +1,5 @@
 /** Server-only verification. Never import this module into a client component. */
-export async function verifyHuman(token: unknown, action: 'quote' | 'contact'): Promise<{ status: number; error: string } | null> {
+export async function verifyHuman(token: unknown, action: 'quote' | 'contact' | 'draw_request'): Promise<{ status: number; error: string } | null> {
   const secret = process.env.TURNSTILE_SECRET_KEY
   if (!secret || (process.env.NODE_ENV === 'production' && /^[123]x0+/.test(secret))) {
     return { status: 503, error: 'Verification is unavailable. Please call us on 020 8941 8354.' }

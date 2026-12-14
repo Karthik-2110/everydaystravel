@@ -1,6 +1,6 @@
 import preparedMedia from './fleet-media-manifest.json'
 
-// The keys match the R2 originals. Prepared copies ship with the website so
+// The keys are paths relative to the source media directory. Prepared copies ship with the website so
 // a first visit does not depend on a second origin or a remote image fetch.
 const webCopies: Readonly<Record<string, string>> = preparedMedia
 export const VEHICLE_PLACEHOLDER = '/images/everyday_logo.avif'

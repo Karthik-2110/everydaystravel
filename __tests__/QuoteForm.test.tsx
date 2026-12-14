@@ -118,8 +118,10 @@ describe('QuoteForm', () => {
     expect(screen.queryByRole('button', { name: /get a free quote/i })).not.toBeInTheDocument()
   })
 
-  it('shows email, phone and CTA after all fields are filled', async () => {
-    render(<QuoteForm />)
+  it('shows contact fields and keeps the claimed coupon across event types', async () => {
+    render(<QuoteForm onFestiveQuote={vi.fn()} />)
+    fireEvent(window, new Event('apply-festive-quote'))
+    expect(screen.getByText('15% off on your journey · FESTIVE15 applied')).toBeVisible()
 
     // PlacesAutocompleteField mock auto-sets pickup and destination via useEffect.
     // Wait for location values to propagate.
@@ -155,6 +157,19 @@ describe('QuoteForm', () => {
       expect(screen.getByLabelText(/phone number/i)).toBeInTheDocument()
       expect(screen.getByRole('button', { name: /get a free quote/i })).toBeInTheDocument()
     })
+
+    const promo = screen.getByPlaceholderText('Enter promo code')
+    expect(promo).toHaveValue('FESTIVE15')
+    const eventType = screen.getByRole('combobox', { name: 'Event type' })
+    for (const value of ['Christmas party', 'Wedding', 'other']) {
+      fireEvent.change(eventType, { target: { value } })
+      expect(promo).toHaveValue('FESTIVE15')
+      expect(new FormData(promo.closest('form')!).get('promoCode')).toBe('FESTIVE15')
+    }
+
+    expect(screen.getByText('Promo code')).toBeVisible()
+    fireEvent.change(promo, { target: { value: '' } })
+    expect(screen.getByText('Plan your journey')).toBeVisible()
 
     // Full name leads the contact row, ahead of email.
     const contactFields = screen.getAllByRole('textbox').map((el) => el.id)

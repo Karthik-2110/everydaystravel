@@ -102,6 +102,14 @@ export default function HeroQuoteForm({ compact = false }: { compact?: boolean }
     requestAnimationFrame(() => button.current?.focus({ preventScroll: true }))
   }, [travel])
 
+  const showFestiveQuote = useCallback(() => {
+    setMode('hero')
+    anchor.current?.scrollIntoView({
+      block: 'start',
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+    })
+  }, [])
+
   const restore = () => {
     if (busy.current) return
     const hero = anchor.current?.closest('section[aria-label="hero"]')?.getBoundingClientRect()
@@ -149,7 +157,7 @@ export default function HeroQuoteForm({ compact = false }: { compact?: boolean }
   }, [mode, minimize])
 
   return <>
-    <div ref={anchor} style={{ height: mounted ? height : undefined }} className={compact ? 'w-full' : 'site-container mt-[42px]'}>
+    <div id="hero-quote" ref={anchor} style={{ scrollMarginTop: 'calc(var(--site-nav-height) + 16px)', height: mounted ? height : undefined }} className={compact ? 'w-full' : 'site-container mt-[42px]'}>
       {!mounted && <QuoteForm variant={compact ? 'compact' : 'panel'} docked />}
     </div>
     {mounted && createPortal(<div data-quote-layer="" style={{ display: 'contents' }}>
@@ -159,7 +167,7 @@ export default function HeroQuoteForm({ compact = false }: { compact?: boolean }
         className={mode === 'modal' ? 'quote-dock-modal' : 'absolute z-20'}
         inert={mode === 'minimized' || moving}
         style={{ ...(mode === 'modal' ? {} : position), visibility: mode === 'minimized' || moving ? 'hidden' : 'visible' }}>
-        <QuoteForm variant={compact || mode === 'modal' ? 'compact' : 'panel'} docked onMinimize={() => void minimize()} />
+        <QuoteForm variant={compact || mode === 'modal' ? 'compact' : 'panel'} docked onFestiveQuote={showFestiveQuote} onMinimize={() => void minimize()} />
       </div>
       <button ref={button} type="button" className="quote-dock-button" onClick={restore}
         aria-haspopup="dialog" aria-expanded={mode !== 'minimized'}
