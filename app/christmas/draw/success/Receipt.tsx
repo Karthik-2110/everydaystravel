@@ -1,7 +1,9 @@
 'use client'
 
 import Link from 'next/link'
-import { ExternalLink, Share2 } from 'lucide-react'
+import { Dialog } from 'radix-ui'
+import { WhatsAppIcon, InstagramIcon, FacebookIcon } from '../../../components/icons/social'
+import { ExternalLink, Share2, Link2, MessageCircle, X } from 'lucide-react'
 import { siteUrl } from '../../../lib/seo'
 import { useState, useSyncExternalStore } from 'react'
 import { ADDRESS } from '../../../components/contact/contact-details'
@@ -28,25 +30,18 @@ function parseReceipt(raw: string): { seats: number[]; name?: string } {
 
 function InviteFriends({ name }: { name?: string | null }) {
   const [message, setMessage] = useState('')
-  async function invite() {
-    const sender = name?.trim()
-    const greeting = sender ? `Hi, it’s ${sender}!` : 'Hi!'
-    const referral = sender ? ` Please mention my name, ${sender}, when you book so the team knows I referred you.` : ''
-    const text = `${greeting} Planning a group trip? I’d like to invite you to book with Everydays Travel. They offer luxury coaches and minibuses with drivers for airport transfers, day trips and special occasions.${referral}\n\nGet a quote here: ${siteUrl}`
-    setMessage('')
-    if (navigator.share) {
-      try {
-        await navigator.share({ title: 'Everydays Travel', text })
-        return
-      } catch (error) {
-        if (error instanceof Error && error.name === 'AbortError') return
-      }
-    }
+  const sender = name?.trim()
+  const greeting = sender ? `Hi, it’s ${sender}!` : 'Hi!'
+  const referral = sender ? ` Please mention my name, ${sender}, when you book so the team knows I referred you.` : ''
+  const text = `${greeting} Planning a group trip? I’d like to invite you to book with Everydays Travel. They offer luxury coaches and minibuses with drivers for airport transfers, day trips and special occasions.${referral}\n\nGet a quote here: ${siteUrl}`
+  const encoded = encodeURIComponent(text)
+  const post = `${greeting} Planning a group trip? Get a quote for a luxury coach or minibus with a driver from Everydays Travel.`
+  async function copy(value: string, notice: string) {
     try {
-      await navigator.clipboard.writeText(text)
-      setMessage('Invitation copied. Paste it into WhatsApp or another messaging app.')
+      await navigator.clipboard.writeText(value)
+      setMessage(notice)
     } catch {
-      setMessage(text)
+      setMessage(value)
     }
   }
   return <aside className={styles.inviteNudge} aria-label="Invite friends">
@@ -55,10 +50,35 @@ function InviteFriends({ name }: { name?: string | null }) {
       <h2>Invite people to earn referral bonuses</h2>
       <p>Share a personal invitation with friends and family.</p>
     </div>
-    <button type="button" className={styles.random} onClick={invite}>
-      Share invite <Share2 size={16} aria-hidden="true" />
-    </button>
-    {message && <small role="status">{message}</small>}
+    <Dialog.Root onOpenChange={() => setMessage('')}>
+      <Dialog.Trigger className={styles.random}>
+        Share invite <Share2 size={16} aria-hidden="true" />
+      </Dialog.Trigger>
+      <Dialog.Portal>
+        <Dialog.Overlay className={styles.shareOverlay} />
+        <Dialog.Content className={styles.sharePopup} aria-describedby={undefined}>
+          <Dialog.Title>Share invite</Dialog.Title>
+          <Dialog.Close aria-label="Close" className={styles.shareClose}><X size={18} /></Dialog.Close>
+          <div className={styles.shareGrid}>
+            <a href={`https://wa.me/?text=${encoded}`} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">
+              <WhatsAppIcon size={24} />WhatsApp
+            </a>
+            <button type="button" onClick={() => copy(siteUrl, 'Link copied')}><Link2 />Copy link</button>
+            <a href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(post)}&url=${encodeURIComponent(siteUrl)}`} target="_blank" rel="noopener noreferrer" aria-label="X">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.9 2H22l-7.2 8.3L23 22h-6.5l-5.1-7.2L5.1 22H2l8-9.2L2.2 2h6.7l4.6 6.4L18.9 2ZM17.6 20h1.7L7.8 4H6z"/></svg>X
+            </a>
+            <button type="button" aria-label="Instagram" onClick={() => copy(text, 'Invitation copied. Paste it into an Instagram DM.')}>
+              <InstagramIcon size={24} />Instagram
+            </button>
+            <a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(siteUrl)}`} target="_blank" rel="noopener noreferrer" aria-label="Facebook">
+              <FacebookIcon size={24} />Facebook
+            </a>
+            <a href={`sms:?body=${encoded}`}><MessageCircle />Messages</a>
+          </div>
+          {message && <p role="status">{message}</p>}
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
   </aside>
 }
 

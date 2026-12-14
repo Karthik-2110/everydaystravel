@@ -14,16 +14,20 @@ export const metadata = {
 
 const steps = [
   {
-    title: 'Enter your ID',
-    detail: 'Enter the client ID from your email to see and access the lucky seats you’ve earned based on how much you spent with us in 2026.',
+    title: 'Enter your Invitation ID',
+    detail: 'Use the ID in your invitation email to see how many seats you’ve earned.',
   },
   {
-    title: 'Pick your seats',
-    detail: 'Every full £1,000 spent in the qualifying year gives you one seat. Pick from any of the ten coaches.',
+    title: 'Reserve your Lucky Seats',
+    detail: 'Choose seats across ten coaches. Each full £1,000 of qualifying spend in 2026 earns one seat.',
   },
   {
     title: 'Confirm your entry',
     detail: 'Confirm within 10 minutes of your first pick. Each seat is one entry. Confirmed choices are final.',
+  },
+  {
+    title: 'Drop a review on Google',
+    detail: 'If you’d like, tell us about your journey and the service you received.',
   },
   {
     title: 'Redeem your prize',

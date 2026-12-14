@@ -62,3 +62,5 @@ public/images/*.webp
 
 !public/images/draw-review.webp
 !public/images/draw-invite.webp
+
+!public/images/draw-review-step.webp

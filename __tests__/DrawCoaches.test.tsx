@@ -112,7 +112,7 @@ it('maps all 500 coach seats and locks confirmed seats across invitations', asyn
     sessionStorage.clear()
     mount()
     play('DEMO20')
-    await screen.findByText('0/20 seats selected')
+    await screen.findByText('You can reserve up to 20 seats')
     expect(screen.queryByRole('button', { name: 'Reserve 20 Lucky Seats' })).toBeNull()
     expect(screen.getAllByText('49 seats available')).toHaveLength(2)
     expect(screen.getByText('500')).toBeDisabled()
@@ -136,7 +136,7 @@ it('maps all 500 coach seats and locks confirmed seats across invitations', asyn
     expect(random).not.toBeInTheDocument()
     await waitFor(() => expect(screen.getByRole('button', { name: 'Reserve 20 Lucky Seats' })).toBeEnabled())
     fireEvent.click(screen.getByRole('button', { name: 'Start Over' }))
-    expect(await screen.findByText('0/20 seats selected')).toBeVisible()
+    expect(await screen.findByText('You can reserve up to 20 seats')).toBeVisible()
     expect(screen.getByText('3')).toHaveAttribute('aria-pressed', 'false')
     expect(screen.getByText('1')).toBeDisabled()
     expect(screen.queryByText('Reserve 20 Lucky Seats')).toBeNull()
@@ -149,7 +149,7 @@ it('maps all 500 coach seats and locks confirmed seats across invitations', asyn
 
 it('keeps the invitation form usable after a failed request', async () => {
   vi.stubGlobal('fetch', vi.fn().mockRejectedValueOnce(new TypeError('Failed to fetch'))
-    .mockResolvedValueOnce(Response.json({ name: 'Jo', allowance: 2, taken: [], mine: [], held: [], remaining: 0 })))
+    .mockResolvedValueOnce(Response.json({ name: 'Jo', allowance: 1, taken: [], mine: [], held: [], remaining: 0 })))
   try {
     const view = render(<SeatPicker configured>Rules</SeatPicker>)
     fireEvent.change(view.getByLabelText('Client ID'), { target: { value: 'DEMO2' } })
@@ -158,6 +158,7 @@ it('keeps the invitation form usable after a failed request', async () => {
     expect(view.getByLabelText('Client ID')).toHaveValue('DEMO2')
     fireEvent.click(view.getByText('Enter the draw'))
     await view.findByText('Dear Jo,')
+    expect(view.getByText('You can reserve up to 1 seat')).toBeVisible()
   } finally {
     vi.unstubAllGlobals()
   }
@@ -169,29 +170,38 @@ it('uses the singular heading for one confirmed seat', () => {
   view.unmount()
 })
 
-it('shares a named invitation with the homepage link', async () => {
-  const share = vi.fn().mockResolvedValue(undefined)
+it('opens the six invite options only on click and closes with Escape', () => {
   const view = render(<Receipt confirmed={[42]} name="Alex" />)
-  try {
-    vi.stubGlobal('navigator', { share })
-    fireEvent.click(view.getByRole('button', { name: 'Share invite' }))
-    expect(share.mock.calls[0][0].text).toContain('Hi, it’s Alex!')
-    expect(share.mock.calls[0][0].text).toMatch(/https:\/\/everydaystravel\.co\.uk$/)
-    expect(share.mock.calls[0][0].text).not.toContain('42')
-  } finally {
-    vi.unstubAllGlobals()
-    view.unmount()
+  expect(screen.queryByRole('dialog')).toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: 'Share invite' }))
+  const dialog = screen.getByRole('dialog', { name: 'Share invite' })
+  for (const label of ['WhatsApp', 'Copy link', 'X', 'Instagram', 'Facebook', 'Messages']) {
+    expect(screen.getByRole(['Copy link', 'Instagram'].includes(label) ? 'button' : 'link', { name: label })).toBeVisible()
   }
+  for (const label of ['WhatsApp', 'Messages']) {
+    const url = decodeURIComponent(screen.getByRole('link', { name: label }).getAttribute('href')!)
+    expect(url).toContain('Hi, it’s Alex!')
+    expect(url).toMatch(/https:\/\/everydaystravel\.co\.uk$/)
+    expect(url).not.toContain('42')
+  }
+  fireEvent.keyDown(dialog, { key: 'Escape' })
+  expect(screen.queryByRole('dialog')).toBeNull()
+  view.unmount()
 })
 
-it('copies the full invitation from the saved receipt when native sharing is unavailable', async () => {
+it('copies the homepage link or full Instagram invitation', async () => {
   const writeText = vi.fn().mockResolvedValue(undefined)
   sessionStorage.setItem('draw-confirmed-seats', JSON.stringify({ seats: [17], name: 'Jo' }))
   const view = render(<Receipt />)
   try {
-    vi.stubGlobal('navigator', { clipboard: { writeText } })
+    vi.stubGlobal('navigator', { clipboard: { writeText }, platform: '' })
     fireEvent.click(view.getByRole('button', { name: 'Share invite' }))
-    await view.findByText(/Invitation copied/)
+    fireEvent.click(screen.getByText('Copy link'))
+    await screen.findByText('Link copied')
+    expect(writeText).toHaveBeenCalledWith('https://everydaystravel.co.uk')
+    writeText.mockClear()
+    fireEvent.click(screen.getByRole('button', { name: 'Instagram' }))
+    await screen.findByText(/Invitation copied/)
     expect(writeText.mock.calls[0][0]).toContain('Hi, it’s Jo!')
     expect(writeText.mock.calls[0][0]).toMatch(/https:\/\/everydaystravel\.co\.uk$/)
   } finally {

@@ -296,7 +296,11 @@ export default function SeatPicker({ configured, children, intro }: { configured
                   <Timer size={16} aria-hidden="true" />
                   {String(Math.floor(displaySeconds / 60)).padStart(2, '0')}:{String(displaySeconds % 60).padStart(2, '0')}
                 </span>
-                <span aria-live="polite">{chosen.length}/{board.allowance} seats selected</span>
+                <span aria-live="polite">
+                  {chosen.length === 0
+                    ? `You can reserve up to ${board.allowance} ${board.allowance === 1 ? 'seat' : 'seats'}`
+                    : `${chosen.length}/${board.allowance} seats selected`}
+                </span>
                 {chosen.length > 0 && (
                   <button type="button" disabled={saving || busy} onClick={selectRandom}>
                     Select {remaining} random {remaining === 1 ? 'seat' : 'seats'}
