@@ -6,36 +6,31 @@ import { WhatsAppIcon, InstagramIcon, FacebookIcon } from '../../../components/i
 import { ExternalLink, Share2, Link2, MessageCircle, X } from 'lucide-react'
 import { siteUrl } from '../../../lib/seo'
 import { useState, useSyncExternalStore } from 'react'
-import { ADDRESS } from '../../../components/contact/contact-details'
+import { invitation, reviewUrl } from '../sharing'
+import { capacity, track } from '../activity'
 import useCoachRail from '../useCoachRail'
 import styles from '../draw.module.css'
 
-const direct = process.env.NEXT_PUBLIC_GOOGLE_REVIEW_URL
-const maps = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('Everydays Travel, ' + ADDRESS)
 const subscribe = () => () => {}
 function readReceipt() {
   try { return sessionStorage.getItem('draw-confirmed-seats') ?? '' }
   catch { return '' }
 }
 
-function parseReceipt(raw: string): { seats: number[]; name?: string } {
+function parseReceipt(raw: string): { seats: number[]; activity?: string; name?: string } {
   if (!raw.startsWith('{')) return { seats: raw.split(',').map(Number) }
   try {
     const data = JSON.parse(raw)
-    return { seats: Array.isArray(data.seats) ? data.seats : [], name: typeof data.name === 'string' ? data.name : undefined }
+    return { activity: typeof data.activity === "string" ? data.activity : undefined, seats: Array.isArray(data.seats) ? data.seats : [], name: typeof data.name === 'string' ? data.name : undefined }
   } catch {
     return { seats: [] }
   }
 }
 
-function InviteFriends({ name }: { name?: string | null }) {
+function InviteFriends({ name, activity }: { activity?: string; name?: string | null }) {
   const [message, setMessage] = useState('')
-  const sender = name?.trim()
-  const greeting = sender ? `Hi, it’s ${sender}!` : 'Hi!'
-  const referral = sender ? ` Please mention my name, ${sender}, when you book so the team knows I referred you.` : ''
-  const text = `${greeting} Planning a group trip? I’d like to invite you to book with Everydays Travel. They offer luxury coaches and minibuses with drivers for airport transfers, day trips and special occasions.${referral}\n\nGet a quote here: ${siteUrl}`
+  const { text, post } = invitation(name)
   const encoded = encodeURIComponent(text)
-  const post = `${greeting} Planning a group trip? Get a quote for a luxury coach or minibus with a driver from Everydays Travel.`
   async function copy(value: string, notice: string) {
     try {
       await navigator.clipboard.writeText(value)
@@ -50,7 +45,7 @@ function InviteFriends({ name }: { name?: string | null }) {
       <h2>Invite people to earn referral bonuses</h2>
       <p>Share a personal invitation with friends and family.</p>
     </div>
-    <Dialog.Root onOpenChange={() => setMessage('')}>
+    <Dialog.Root onOpenChange={open => { if (open) track(activity, 'share'); setMessage('') }}>
       <Dialog.Trigger className={styles.random}>
         Share invite <Share2 size={16} aria-hidden="true" />
       </Dialog.Trigger>
@@ -60,20 +55,20 @@ function InviteFriends({ name }: { name?: string | null }) {
           <Dialog.Title>Share invite</Dialog.Title>
           <Dialog.Close aria-label="Close" className={styles.shareClose}><X size={18} /></Dialog.Close>
           <div className={styles.shareGrid}>
-            <a href={`https://wa.me/?text=${encoded}`} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">
+            <a onClick={() => track(activity, 'whatsapp')} href={`https://wa.me/?text=${encoded}`} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">
               <WhatsAppIcon size={24} />WhatsApp
             </a>
-            <button type="button" onClick={() => copy(siteUrl, 'Link copied')}><Link2 />Copy link</button>
-            <a href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(post)}&url=${encodeURIComponent(siteUrl)}`} target="_blank" rel="noopener noreferrer" aria-label="X">
+            <button type="button" onClick={() => { track(activity, 'copy'); void copy(siteUrl, 'Link copied') }}><Link2 />Copy link</button>
+            <a onClick={() => track(activity, 'x')} href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(post)}&url=${encodeURIComponent(siteUrl)}`} target="_blank" rel="noopener noreferrer" aria-label="X">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.9 2H22l-7.2 8.3L23 22h-6.5l-5.1-7.2L5.1 22H2l8-9.2L2.2 2h6.7l4.6 6.4L18.9 2ZM17.6 20h1.7L7.8 4H6z"/></svg>X
             </a>
-            <button type="button" aria-label="Instagram" onClick={() => copy(text, 'Invitation copied. Paste it into an Instagram DM.')}>
+            <button type="button" aria-label="Instagram" onClick={() => { track(activity, 'instagram'); void copy(text, 'Invitation copied. Paste it into an Instagram DM.') }}>
               <InstagramIcon size={24} />Instagram
             </button>
-            <a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(siteUrl)}`} target="_blank" rel="noopener noreferrer" aria-label="Facebook">
+            <a onClick={() => track(activity, 'facebook')} href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(siteUrl)}`} target="_blank" rel="noopener noreferrer" aria-label="Facebook">
               <FacebookIcon size={24} />Facebook
             </a>
-            <a href={`sms:?body=${encoded}`}><MessageCircle />Messages</a>
+            <a onClick={() => track(activity, 'sms')} href={`sms:?body=${encoded}`}><MessageCircle />Messages</a>
           </div>
           {message && <p role="status">{message}</p>}
         </Dialog.Content>
@@ -82,13 +77,13 @@ function InviteFriends({ name }: { name?: string | null }) {
   </aside>
 }
 
-export default function Receipt({ confirmed, name }: { confirmed?: number[]; name?: string | null }) {
-  const { attachRail, updateEdges, arrows } = useCoachRail()
+export default function Receipt({ confirmed, name, activity }: { activity?: string; confirmed?: number[]; name?: string | null }) {
   const saved = useSyncExternalStore(subscribe, readReceipt, () => null)
-  if (!confirmed && saved === null) return <p role="status">Loading your seats…</p>
-  const receipt = confirmed ? { seats: confirmed, name } : parseReceipt(saved ?? '')
+  const receipt = confirmed ? { seats: confirmed, name, activity } : parseReceipt(saved ?? '')
   const { seats } = receipt
-  if (!seats.length || seats.some(n => !Number.isInteger(n) || n < 1 || n > 500)) {
+  const { attachRail, updateEdges, arrows } = useCoachRail(receipt.activity)
+  if (!confirmed && saved === null) return <p role="status">Loading your seats…</p>
+  if (!seats.length || seats.some(n => !Number.isInteger(n) || n < 1 || n > capacity)) {
     return <header className={styles.invitation}>
       <h1>Christmas Coach Draw</h1>
       <p>Enter your client ID to view your confirmed seats.</p>
@@ -108,12 +103,12 @@ export default function Receipt({ confirmed, name }: { confirmed?: number[]; nam
       <div>
         <h2 id="review-heading">Share your experience</h2>
         <p>Please leave us a Google review about your journey and the service you received, from booking your coach to travelling with your driver.</p>
-        <a href={direct || maps} className={styles.gold} target="_blank" rel="noopener noreferrer">
+        <a onClick={() => track(receipt.activity, 'review')} href={reviewUrl} className={styles.gold} target="_blank" rel="noopener noreferrer">
           Leave a Google review <ExternalLink size={16} aria-hidden="true" />
         </a>
       </div>
     </section>
-    <InviteFriends name={receipt.name} />
+    <InviteFriends activity={receipt.activity} name={receipt.name} />
     <section className={styles.certificate} aria-labelledby="lucky-heading">
       <h2 id="lucky-heading">Your {selected.size} Lucky {selected.size === 1 ? 'Seat' : 'Seats'}</h2>
       <div className={styles.coachView}>
@@ -139,6 +134,6 @@ export default function Receipt({ confirmed, name }: { confirmed?: number[]; nam
       </div>
       <p>Each seat counts as one entry. The draw closes on 31 December 2026. If you win, we’ll email you with details of your prize.</p>
     </section>
-    <Link className={styles.terms} href="/christmas/draw/terms">Draw terms and conditions</Link>
+    <Link onClick={() => track(receipt.activity, 'terms')} className={styles.terms} href="/christmas/draw/terms" >Draw terms and conditions</Link>
   </article>
 }

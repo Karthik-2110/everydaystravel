@@ -1,8 +1,9 @@
+import { track as recordClick } from './activity'
 import { useCallback, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import styles from './draw.module.css'
 
-export default function useCoachRail() {
+export default function useCoachRail(activity?: string) {
   const rail = useRef<HTMLDivElement>(null)
   const [edges, setEdges] = useState({ start: true, end: false })
   const updateEdges = useCallback((track: HTMLDivElement) => {
@@ -28,6 +29,7 @@ export default function useCoachRail() {
   function stepCoach(direction: number) {
     const track = rail.current
     if (!track) return
+    recordClick(activity, direction < 0 ? 'previous' : 'next')
     track.dataset.centered = "true"
     const first = track.children[0].getBoundingClientRect().left
     const positions = Array.from(track.children, coach => coach.getBoundingClientRect().left - first)

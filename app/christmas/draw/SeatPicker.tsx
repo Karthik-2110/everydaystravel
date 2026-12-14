@@ -3,16 +3,16 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Snowflake, Timer } from 'lucide-react'
 import { useRouter } from 'next/navigation'
+import { capacity, coachCount, track as recordClick } from './activity'
 import useCoachRail from './useCoachRail'
 import Receipt from './success/Receipt'
 import RequestCode from './RequestCode'
 import { project, publishableKey } from './project'
 import styles from './draw.module.css'
 
-type Board = { trial?: boolean; name: string | null; held: number[]; remaining: number; allowance: number; taken: number[]; mine: number[]; problem: string | null }
+type Board = { activity?: string; trial?: boolean; name: string | null; held: number[]; remaining: number; allowance: number; taken: number[]; mine: number[]; problem: string | null }
 
 export default function SeatPicker({ configured, children, intro }: { configured: boolean; children: ReactNode; intro?: ReactNode }) {
-  const { rail, attachRail, updateEdges, arrows } = useCoachRail()
   const glowTimer = useRef<number | undefined>(undefined)
   const limitTimer = useRef<number | undefined>(undefined)
   const [limitTip, setLimitTip] = useState<{ seat: number; offset: number; below: boolean }>()
@@ -37,6 +37,7 @@ export default function SeatPicker({ configured, children, intro }: { configured
   const [highlight, setHighlight] = useState<number>()
   const [id, setId] = useState('')
   const [board, setBoard] = useState<Board>()
+  const { rail, attachRail, updateEdges, arrows } = useCoachRail(board?.activity)
   const [selected, setSelected] = useState<number[]>([])
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState('')
@@ -52,7 +53,7 @@ export default function SeatPicker({ configured, children, intro }: { configured
   useEffect(() => {
     if (!board?.mine.length) return
     try {
-      sessionStorage.setItem('draw-confirmed-seats', JSON.stringify({ seats: board.mine, name: board.name }))
+      sessionStorage.setItem('draw-confirmed-seats', JSON.stringify({ seats: board.mine, name: board.name, activity: board.activity }))
     } catch {
       // The inline receipt remains available when browser storage is blocked.
       return
@@ -87,7 +88,7 @@ export default function SeatPicker({ configured, children, intro }: { configured
           ? Response.json(updateTrial(trial.current, deadline.current, seats, finish))
           : await fetch('/api/christmas-draw', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ id, seats, finish }), signal: AbortSignal.timeout(11000),
+          body: JSON.stringify({ id, seats, finish, refresh }), signal: AbortSignal.timeout(11000),
         })
         if (seq !== version.current) return
         if (!response.ok) {
@@ -165,9 +166,10 @@ export default function SeatPicker({ configured, children, intro }: { configured
   const displaySeconds = seconds || (board?.held.length ? 0 : 600)
 
   function selectRandom() {
+    recordClick(board?.activity, 'random')
     if (!board || saving || busy || board.mine.length || remaining <= 0) return
     const unavailable = new Set([...board.taken, ...chosen])
-    const pool = Array.from({ length: 500 }, (_, i) => i + 1).filter(n => !unavailable.has(n))
+    const pool = Array.from({ length: capacity }, (_, i) => i + 1).filter(n => !unavailable.has(n))
     if (pool.length < remaining) {
       setNotice('There aren’t enough available seats. Please try again shortly.')
       return
@@ -182,10 +184,10 @@ export default function SeatPicker({ configured, children, intro }: { configured
     load(next)
   }
 
-  if (board?.mine.length) return <Receipt confirmed={board.mine} name={board.name} />
+  if (board?.mine.length) return <Receipt confirmed={board.mine} name={board.name} activity={board.activity} />
 
   const selectedCoaches = new Set(chosen.map(n => Math.floor((n - 1) / 50)))
-  const availability = Array<number>(10).fill(50)
+  const availability = Array<number>(coachCount).fill(50)
   for (const seat of [...(board?.taken ?? []), ...chosen]) {
     availability[Math.floor((seat - 1) / 50)]--
   }
@@ -214,6 +216,7 @@ export default function SeatPicker({ configured, children, intro }: { configured
             <p>With warmest wishes, <i>Thaya</i></p>
             <div className={styles.ornament} aria-hidden="true"><Snowflake size={24} strokeWidth={1.4} /></div>
           </header>
+          <h2 className={styles.seatHeading}>Pick your {board.allowance} lucky {board.allowance === 1 ? 'seat' : 'seats'}</h2>
           <nav className={styles.navigation} aria-label="Jump to coach">
             <div className={styles.chips}>
               {availability.map((count, index) => (
@@ -222,6 +225,7 @@ export default function SeatPicker({ configured, children, intro }: { configured
                   onClick={() => {
                     window.clearTimeout(glowTimer.current)
                     setLimitTip(undefined)
+                    recordClick(board.activity, 'coach', index + 1)
                     setHighlight(index)
                     glowTimer.current = window.setTimeout(() => setHighlight(undefined), 1400)
                     const track = rail.current
@@ -243,7 +247,7 @@ export default function SeatPicker({ configured, children, intro }: { configured
             <div ref={attachRail} className={styles.rail}
               onScroll={event => updateEdges(event.currentTarget)}
               onScrollEnd={event => updateEdges(event.currentTarget)}>
-              {Array.from({ length: 10 }, (_, index) => (
+              {Array.from({ length: coachCount }, (_, index) => (
                 <fieldset key={index} className={styles.coach} data-highlight={highlight === index} disabled={busy || !!board.mine.length}>
                   <legend>Coach {index + 1}</legend>
                   <div className={styles.cabin} />
@@ -262,10 +266,12 @@ export default function SeatPicker({ configured, children, intro }: { configured
                         data-taken={taken}
                         onClick={e => {
                           if (!active && chosen.length >= board.allowance) {
+                            recordClick(board.activity, 'limit', number)
                             showLimit(e.currentTarget, number)
                             return
                           }
                           setLimitTip(undefined)
+                          recordClick(board.activity, active ? 'remove' : 'select', number)
                           const next = active ? chosen.filter(n => n !== number) : [...chosen, number]
                           setSelected(next)
                           load(next)
@@ -285,7 +291,7 @@ export default function SeatPicker({ configured, children, intro }: { configured
               ))}
             </div>
           </div>
-          <a className={styles.terms} href="/christmas/draw/terms" target="_blank" rel="noopener noreferrer">
+          <a onClick={() => recordClick(board.activity, 'terms')} className={styles.terms} href="/christmas/draw/terms" target="_blank" rel="noopener noreferrer">
             By confirming your seats, you agree to the Christmas Coach Draw terms and conditions.
           </a>
           <div className={styles.dock}>
@@ -310,11 +316,11 @@ export default function SeatPicker({ configured, children, intro }: { configured
             )}
             {!board.mine.length && chosen.length === board.allowance && (
               <div className={styles.actions}>
-                <button type="button" className={styles.random} disabled={busy || saving} onClick={() => load([])}>
+                <button type="button" className={styles.random} disabled={busy || saving} onClick={() => { recordClick(board.activity, 'reset'); load([]) }}>
                   Start Over
                 </button>
                 <button className={styles.gold} disabled={busy || saving || !!warning || !seconds}
-                  onClick={() => load(selected, true)}>
+                  onClick={() => { recordClick(board.activity, 'confirm'); load(selected, true) }}>
                   {busy ? 'Confirming…' : `Reserve ${chosen.length} Lucky ${chosen.length === 1 ? 'Seat' : 'Seats'}`}
                 </button>
               </div>

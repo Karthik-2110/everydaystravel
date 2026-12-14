@@ -1,10 +1,13 @@
-import { NextResponse } from 'next/server'
+import { capacity } from '../../christmas/draw/activity'
+import { after, NextResponse } from 'next/server'
+import { sendReceipt } from './receipt'
 import { z } from 'zod'
 import { project, publishableKey } from '../../christmas/draw/project'
 
 const schema = z.object({
   id: z.string().trim().min(1).max(64),
-  seats: z.array(z.number().int().min(1).max(500)).max(500).optional(),
+  seats: z.array(z.number().int().min(1).max(capacity)).max(capacity).optional(),
+  refresh: z.boolean().default(false),
   finish: z.boolean().default(false),
 })
 const attempts = new Map<string, number[]>()
@@ -25,10 +28,10 @@ export async function POST(request: Request) {
   const recent = (attempts.get(ip) ?? []).filter(t => Date.now()-t < 60000)
   if (recent.length >= 10) return fail(429)
   try {
-    const response = await fetch(`https://${project}/rest/v1/rpc/draw_play`, {
+    const response = await fetch(`https://${project}/rest/v1/rpc/draw_session`, {
       method: 'POST',
       headers: { apikey: publishableKey, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ secret, code: id.toUpperCase(), picks: seats ?? null, finish }),
+      body: JSON.stringify({ secret, code: id.toUpperCase(), picks: seats ?? null, finish, refresh: input.data.refresh }),
       cache: 'no-store', signal: AbortSignal.timeout(8000),
     })
     if (!response.ok) return fail(503)
@@ -37,6 +40,10 @@ export async function POST(request: Request) {
       if (attempts.size > 5000) attempts.clear()
       attempts.set(ip, [...recent, Date.now()])
       return fail(result.error === 'closed' ? 410 : 403)
+    }
+    // A return visit can retry an undelivered receipt without blocking the seat response.
+    if (result.mine?.length && result.mine.length === result.allowance && !result.problem) {
+      after(() => sendReceipt(secret, id.toUpperCase()))
     }
     return NextResponse.json(result, { headers: { 'Cache-Control': 'private, no-store' } })
   } catch {

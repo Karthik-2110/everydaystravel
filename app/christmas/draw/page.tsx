@@ -19,7 +19,7 @@ const steps = [
   },
   {
     title: 'Reserve your Lucky Seats',
-    detail: 'Choose seats across ten coaches. Each full £1,000 of qualifying spend in 2026 earns one seat.',
+    detail: 'Choose seats across 14 coaches. Each full £1,000 of qualifying spend in 2026 earns one seat.',
   },
   {
     title: 'Confirm your entry',
