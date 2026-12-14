@@ -57,7 +57,10 @@ it('uses the full approved allowance with singular and plural copy', () => {
   const mail = invitationEmail('Alex', 'CODE', 62)
   expect(mail.html).toContain('62 lucky seats')
   expect(mail.html).toContain('/email/draw-fleet.jpg')
-  expect(mail.text).toContain('CODE')
+  for (const body of [mail.text, mail.html]) {
+    expect(body).toMatch(/Copy this ID[\s\S]*CODE[\s\S]*Tap “Choose my seats”, then paste your ID into the Client ID field\./)
+  }
+  expect(mail.html).not.toContain('draw?code=')
   expect(mail.html).not.toContain('ENTRY CONFIRMED')
 })
 

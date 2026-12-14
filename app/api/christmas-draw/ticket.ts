@@ -60,9 +60,10 @@ function ticket(name: string | null, code: string, count: number, groups?: Map<n
     : `Confirm your selection by ${deadline}. You have 10 minutes from your first pick to confirm.${count > 1 ? ' Choose all ' + count + ' seats before confirming.' : ''}`
   const title = (groups ? 'Your ' : '') + label
   const action = groups ? 'View my entry' : 'Choose my seats'
-  const help = groups ? 'Enter this ID to see your confirmed seats.' : 'Enter this ID on the draw page to choose your seats.'
+  const instruction = 'Copy this ID'
+  const help = groups ? 'Enter this ID to see your confirmed seats.' : 'Tap “Choose my seats”, then paste your ID into the Client ID field.'
   const text = [greeting,intro,title,...[...(groups ?? [])].map(([c,ns]) => `Coach ${c}: ${ns.join(', ')}`),
-    'Private invitation ID: ' + code,help,action + ': ' + draw,closing,
+    groups ? 'Private invitation ID: ' + code : instruction + '\n' + code,help,action + ': ' + draw,closing,
     ...(groups ? ['Leave a Google review: ' + reviewUrl, 'Invite friends: ' + draw + '/share#' + encodeURIComponent(first || '')] : []),
     'Keep your ID private. For help, reply to this email.', 'Draw terms: ' + terms].join('\n\n')
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -79,8 +80,12 @@ function ticket(name: string | null, code: string, count: number, groups?: Map<n
   <tr><td style="color:#37241c;padding:16px 0;font:italic 16px Georgia,serif"><h2 style="font:italic 28px Georgia,serif;margin:0 0 6px">${title}</h2>✦ Each seat is one entry ✦</td></tr>
   ${groups ? `<tr><td><table width="100%" cellspacing="0" cellpadding="0" style="table-layout:fixed"><colgroup><col width="27%"><col width="73%"></colgroup>${seatRows(groups)}</table></td></tr>` : ''}
   <tr><td style="border-top:2px dashed #d9bf90;padding:18px 8px;color:#625139;font:14px/1.5 ${font};border-radius:0 0 18px 18px">
-  <strong style="font-size:11px;letter-spacing:1px">PRIVATE INVITATION ID</strong>
-  <div style="${numberStyle};overflow-wrap:anywhere">${esc(code)}</div>${help}<br><br>${button(draw,action,!!groups)}</td></tr></table>
+  ${groups ? `<strong style="font-size:11px;letter-spacing:1px">PRIVATE INVITATION ID</strong>
+  <div style="${numberStyle};overflow-wrap:anywhere">${esc(code)}</div>${help}<br><br>` :
+    `<strong style="display:block;font:bold 18px/1.35 ${font};color:#81182a">${instruction}</strong>
+    <div style="margin:12px auto;padding:11px 6px;max-width:320px;background:#fffcf4;border:2px dashed #b78547;border-radius:10px;${numberStyle};color:#161a29;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all">${esc(code)}</div>
+    <p style="max-width:360px;margin:0 auto 16px;font:500 15px/1.5 ${font};color:#37241c">${help}</p>`}
+  ${button(draw,action,!!groups)}</td></tr></table>
   <p style="font-size:14px;margin:18px 0 24px">${closing}</p>
   ${groups ? actions(name) : '<p style="font:italic 20px Georgia;color:#efc47f">Warm wishes,<br>The Everydays Travel Team</p>'}
   <p style="font-size:13px;color:#cccdd6">Keep your invitation ID private. For help, reply to this email.</p>
