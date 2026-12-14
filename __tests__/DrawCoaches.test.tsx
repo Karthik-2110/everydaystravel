@@ -93,7 +93,7 @@ it('maps all 700 coach seats and locks confirmed seats across invitations', asyn
     expect(screen.getByRole('heading', { name: 'Your 2 Lucky Seats' })).toBeVisible()
     expect(screen.queryByText('First prize')).toBeNull()
     const heading = screen.getByRole('heading', { level: 1, name: 'Congratulations!' })
-    expect(heading.compareDocumentPosition(screen.getByText('Share your experience')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(heading.compareDocumentPosition(screen.getByText('Tell us about your experience')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect(screen.queryByText(/On Google Maps|review is optional/)).toBeNull()
     expect(screen.getByRole('link', { name: 'Leave a Google review' })).toHaveAttribute('target', '_blank')
     const row = screen.getByRole('region', { name: 'Selected coaches' })

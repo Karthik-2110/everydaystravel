@@ -101,8 +101,8 @@ export default function Receipt({ confirmed, name, activity }: { activity?: stri
     <section className={styles.reviewCard} aria-labelledby="review-heading">
       <div className={styles.reviewStar} aria-hidden="true" />
       <div>
-        <h2 id="review-heading">Share your experience</h2>
-        <p>Please leave us a Google review about your journey and the service you received, from booking your coach to travelling with your driver.</p>
+        <h2 id="review-heading">Tell us about your experience</h2>
+        <p>Leave a Google review describing your journey, your driver and the service you received from Everydays Travel.</p>
         <a onClick={() => track(receipt.activity, 'review')} href={reviewUrl} className={styles.gold} target="_blank" rel="noopener noreferrer">
           Leave a Google review <ExternalLink size={16} aria-hidden="true" />
         </a>

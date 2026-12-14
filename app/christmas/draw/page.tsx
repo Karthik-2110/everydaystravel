@@ -26,8 +26,8 @@ const steps = [
     detail: 'Confirm within 10 minutes of your first pick. Each seat is one entry. Confirmed choices are final.',
   },
   {
-    title: 'Drop a review on Google',
-    detail: 'If you’d like, tell us about your journey and the service you received.',
+    title: 'Review us on Google',
+    detail: 'Tell us about your experience with Everydays Travel, from booking to arrival.',
   },
   {
     title: 'Redeem your prize',
