@@ -27,10 +27,22 @@ function parseReceipt(raw: string): { seats: number[]; activity?: string; name?:
   }
 }
 
-function InviteFriends({ name, activity }: { activity?: string; name?: string | null }) {
+export function InviteFriends({ name, activity, native }: { native?: boolean; activity?: string; name?: string | null }) {
   const [message, setMessage] = useState('')
   const { text, post } = invitation(name)
   const encoded = encodeURIComponent(text)
+  const [open, setOpen] = useState(false)
+  async function share() {
+    if (native && navigator.share) {
+      try {
+        await navigator.share({ text })
+        return
+      } catch (error) {
+        if (error instanceof Error && error.name === 'AbortError') return
+      }
+    }
+    setOpen(true)
+  }
   async function copy(value: string, notice: string) {
     try {
       await navigator.clipboard.writeText(value)
@@ -45,8 +57,10 @@ function InviteFriends({ name, activity }: { activity?: string; name?: string | 
       <h2>Invite people to earn referral bonuses</h2>
       <p>Share a personal invitation with friends and family.</p>
     </div>
-    <Dialog.Root onOpenChange={open => { if (open) track(activity, 'share'); setMessage('') }}>
-      <Dialog.Trigger className={styles.random}>
+    <Dialog.Root open={open} onOpenChange={value => { setOpen(value); if (value) track(activity, 'share'); setMessage('') }}>
+      <Dialog.Trigger className={styles.random} onClick={event => {
+        if (native) { event.preventDefault(); void share() }
+      }}>
         Share invite <Share2 size={16} aria-hidden="true" />
       </Dialog.Trigger>
       <Dialog.Portal>

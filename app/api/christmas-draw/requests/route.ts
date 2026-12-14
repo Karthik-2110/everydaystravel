@@ -4,6 +4,8 @@ import { z } from 'zod'
 import { requestSources } from '@/app/christmas/draw/requestSources'
 import { verifyHuman } from '@/app/lib/turnstile'
 import { project, publishableKey } from '@/app/christmas/draw/project'
+import { invitationEmail } from '../ticket'
+import { capacity } from '@/app/christmas/draw/activity'
 import { drawEmail, QUOTE_REPLY_TO } from '../../quote/confirmation'
 
 const field = z
@@ -136,18 +138,23 @@ export async function POST(request: Request) {
         409,
       )
     if (data.op === 'view') return reply(r)
+    async function approvedTicket(code: string) {
+      // A refresh reads the verified allocation without creating a visit or a hold.
+      const response = await fetch('https://' + project + '/rest/v1/rpc/draw_session', {
+        method: 'POST', headers: { apikey: publishableKey, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ secret, code, picks: null, finish: false, refresh: true }),
+        cache: 'no-store', signal: AbortSignal.timeout(8000),
+      })
+      if (!response.ok) throw Error('Allocation unavailable')
+      const { allowance } = z.object({ allowance: z.number().int().min(1).max(capacity) }).parse(await response.json())
+      return invitationEmail(r.full_name, code, allowance)
+    }
     const approved = data.op === 'approved'
     await send(
       r.email,
       r.id + '-decision',
       approved
-        ? drawEmail(
-            r.full_name,
-            'Your Christmas Coach Draw invitation',
-            'Enter your client ID to choose your lucky seats. Please keep it private.',
-            [['Client ID', data.code!]],
-            { label: 'Choose your seats', path: '/christmas/draw' },
-          )
+        ? await approvedTicket(data.code!)
         : drawEmail(
             r.full_name,
             'An update on your Christmas Coach Draw request',

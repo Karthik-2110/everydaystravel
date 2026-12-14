@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import { POST } from '@/app/api/christmas-draw/route'
-import { receiptEmail } from '@/app/api/christmas-draw/receipt'
+import { receiptEmail, invitationEmail } from '@/app/api/christmas-draw/ticket'
 
 const { send, after } = vi.hoisted(() => ({ send: vi.fn(), after: vi.fn() }))
 vi.mock('resend', () => ({ Resend: class { emails = { send } } }))
@@ -27,18 +27,38 @@ async function play(mine: number[]) {
 }
 
 it('groups all confirmed seats by coach and keeps the invitation private', () => {
-  const mail = receiptEmail('Alex <b>', [103, 50, 7])
+  const mail = receiptEmail('Alex<b>', [103, 50, 7], 'ET-PRIVATE')
   expect(mail.text).toContain('Coach 1: 7, 50\n\nCoach 3: 103')
-  expect(mail.html).toContain('Alex &lt;b&gt;')
+  expect(mail.html).toContain('Alex&lt;b&gt;')
   const doc = new DOMParser().parseFromString(mail.html, 'text/html')
   const links = Array.from(doc.links, link => link.getAttribute('href')!)
-  expect(links[0]).toMatch(/^https:/)
-  for (const link of links.slice(1, 3)) {
-    expect(decodeURIComponent(link)).toContain('Hi, it’s Alex')
-    expect(decodeURIComponent(link)).toContain('https://everydaystravel.co.uk')
+  expect(links[0]).toBe('https://everydaystravel.co.uk/christmas/draw')
+  expect(links[2]).toContain('/christmas/draw/share#')
+  for (const link of links) {
+    expect(decodeURIComponent(link)).not.toContain('ET-PRIVATE')
     expect(decodeURIComponent(link)).not.toContain('103')
   }
-  expect(receiptEmail(null, [1]).html).toContain('Your 1 lucky seat<')
+  expect(receiptEmail(null, [1], 'ET-PRIVATE').html).toContain('Your 1 lucky seat<')
+})
+
+it('shows all 50 seats from one coach and additional coach groups in order', () => {
+  const seats = Array.from({ length: 50 }, (_, i) => 500-i)
+  const mail = receiptEmail('Alex Example', [...seats, 7, 25], 'ET-PRIVATE')
+  const doc = new DOMParser().parseFromString(mail.html, 'text/html')
+  expect(doc.querySelectorAll('.five')).toHaveLength(10)
+  expect(Array.from(doc.querySelectorAll('td span'), el => Number(el.textContent))).toEqual([7,25,...seats.reverse()])
+  expect(doc.body.textContent).toContain('Your 52 lucky seats')
+  expect(mail.html).toContain('/share#Alex"')
+  expect(mail.html).not.toContain('Example')
+})
+
+it('uses the full approved allowance with singular and plural copy', () => {
+  expect(invitationEmail('Alex', 'CODE', 1).subject).toContain('1 lucky seat this Christmas')
+  const mail = invitationEmail('Alex', 'CODE', 62)
+  expect(mail.html).toContain('62 lucky seats')
+  expect(mail.html).toContain('/email/draw-fleet.jpg')
+  expect(mail.text).toContain('CODE')
+  expect(mail.html).not.toContain('ENTRY CONFIRMED')
 })
 
 it('sends only to the linked contact and records acceptance once', async () => {
@@ -47,7 +67,7 @@ it('sends only to the linked contact and records acceptance once', async () => {
   send.mockResolvedValue({ data: { id: 'accepted' } })
   await after.mock.calls[0][0]()
   expect(send).toHaveBeenCalledWith(expect.objectContaining({ to: contact.email }), { idempotencyKey: 'draw-receipt-' + contact.id })
-  expect(send.mock.calls[0][0].html).not.toContain('ET-PRIVATE')
+  expect(send.mock.calls[0][0].html).toContain('ET-PRIVATE')
   expect(JSON.parse(fetcher.mock.calls[2][1].body).delivered).toBe(contact.id)
 })
 
