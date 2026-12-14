@@ -3,14 +3,14 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Snowflake, Timer } from 'lucide-react'
 import { useRouter } from 'next/navigation'
-import { capacity, coachCount, track as recordClick } from './activity'
+import { capacity, track as recordClick } from './activity'
 import useCoachRail from './useCoachRail'
 import Receipt from './success/Receipt'
 import RequestCode from './RequestCode'
 import { project, publishableKey } from './project'
 import styles from './draw.module.css'
 
-type Board = { activity?: string; trial?: boolean; name: string | null; held: number[]; remaining: number; allowance: number; taken: number[]; mine: number[]; problem: string | null }
+type Board = { openSeats?: number; activity?: string; trial?: boolean; name: string | null; held: number[]; remaining: number; allowance: number; taken: number[]; mine: number[]; problem: string | null }
 
 export default function SeatPicker({ configured, children, intro }: { configured: boolean; children: ReactNode; intro?: ReactNode }) {
   const glowTimer = useRef<number | undefined>(undefined)
@@ -80,7 +80,9 @@ export default function SeatPicker({ configured, children, intro }: { configured
         if (!seats && !refresh && /^ET-[A-F0-9]{16}$/i.test(id.trim()) && Date.now() < trialEnd) {
           const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(id.trim().toUpperCase()))
           const hash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('')
-          if (hash === '1db478778f07e61c380b612dec5a4b8830225a2e022cb2d709afe2f7a29d7b42') {
+          if (hash === '38e5d5cde04da5c99c1836a86a555c34204c1d12da8fce6700822804ce125a3f') {
+            trial.current = { trial: true, name: 'Karthik', allowance: 50, held: [], mine: [], remaining: 0, taken: [], problem: null }
+          } else if (hash === '1db478778f07e61c380b612dec5a4b8830225a2e022cb2d709afe2f7a29d7b42') {
             trial.current = { trial: true, name: 'Alex', allowance: 20, held: [], mine: [], remaining: 0, taken: [], problem: null }
           }
         }
@@ -163,13 +165,16 @@ export default function SeatPicker({ configured, children, intro }: { configured
   const chosen = board?.mine.length ? board.mine : selected
   const remaining = (board?.allowance ?? 0) - chosen.length
 
+  const released = board?.openSeats ?? 500
+  const openSeats = released >= 50 && released <= capacity && released % 50 === 0 ? released : 500
+  const coachCount = openSeats / 50
   const displaySeconds = seconds || (board?.held.length ? 0 : 600)
 
   function selectRandom() {
     recordClick(board?.activity, 'random')
     if (!board || saving || busy || board.mine.length || remaining <= 0) return
     const unavailable = new Set([...board.taken, ...chosen])
-    const pool = Array.from({ length: capacity }, (_, i) => i + 1).filter(n => !unavailable.has(n))
+    const pool = Array.from({ length: openSeats }, (_, i) => i + 1).filter(n => !unavailable.has(n))
     if (pool.length < remaining) {
       setNotice('There aren’t enough available seats. Please try again shortly.')
       return
@@ -189,6 +194,7 @@ export default function SeatPicker({ configured, children, intro }: { configured
   const selectedCoaches = new Set(chosen.map(n => Math.floor((n - 1) / 50)))
   const availability = Array<number>(coachCount).fill(50)
   for (const seat of [...(board?.taken ?? []), ...chosen]) {
+    if (seat > openSeats) continue
     availability[Math.floor((seat - 1) / 50)]--
   }
   return (
