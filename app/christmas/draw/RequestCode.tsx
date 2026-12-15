@@ -40,7 +40,9 @@ export default function RequestCode() {
   return (
     <>
       <p className="mt-4 text-sm text-white/75">
-        Don’t have a code?{' '}
+        You’ll find your Invitation ID in the email we sent you.
+        <br />
+        Haven’t received it?{' '}
         <button
           type="button"
           aria-haspopup="dialog"
