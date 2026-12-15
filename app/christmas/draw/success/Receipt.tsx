@@ -91,6 +91,22 @@ export function InviteFriends({ name, activity, native }: { native?: boolean; ac
   </aside>
 }
 
+export function ReviewAndInvite({ activity, name }: { activity?: string; name?: string | null }) {
+  return <>
+    <section className={styles.reviewCard} aria-labelledby="review-heading">
+      <div className={styles.reviewStar} aria-hidden="true" />
+      <div>
+        <h2 id="review-heading">Tell us about your experience</h2>
+        <p>Leave a Google review describing your journey, your driver and the service you received from Everydays Travel.</p>
+        <a onClick={() => track(activity, 'review')} href={reviewUrl} className={styles.gold} target="_blank" rel="noopener noreferrer">
+          Leave a Google review <ExternalLink size={16} aria-hidden="true" />
+        </a>
+      </div>
+    </section>
+    <InviteFriends activity={activity} name={name} />
+  </>
+}
+
 export default function Receipt({ confirmed, name, activity }: { activity?: string; confirmed?: number[]; name?: string | null }) {
   const saved = useSyncExternalStore(subscribe, readReceipt, () => null)
   const receipt = confirmed ? { seats: confirmed, name, activity } : parseReceipt(saved ?? '')
@@ -112,17 +128,7 @@ export default function Receipt({ confirmed, name, activity }: { activity?: stri
       <h1>Congratulations!</h1>
       <p>You’re in the draw for a share of £2,000 in coach hire credit.</p>
     </header>
-    <section className={styles.reviewCard} aria-labelledby="review-heading">
-      <div className={styles.reviewStar} aria-hidden="true" />
-      <div>
-        <h2 id="review-heading">Tell us about your experience</h2>
-        <p>Leave a Google review describing your journey, your driver and the service you received from Everydays Travel.</p>
-        <a onClick={() => track(receipt.activity, 'review')} href={reviewUrl} className={styles.gold} target="_blank" rel="noopener noreferrer">
-          Leave a Google review <ExternalLink size={16} aria-hidden="true" />
-        </a>
-      </div>
-    </section>
-    <InviteFriends activity={receipt.activity} name={receipt.name} />
+    <ReviewAndInvite activity={receipt.activity} name={receipt.name} />
     <section className={styles.certificate} aria-labelledby="lucky-heading">
       <h2 id="lucky-heading">Your {selected.size} Lucky {selected.size === 1 ? 'Seat' : 'Seats'}</h2>
       <div className={styles.coachView}>
