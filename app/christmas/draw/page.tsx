@@ -3,6 +3,7 @@ import Link from "next/link"
 import { Roboto_Serif } from 'next/font/google'
 import Navbar from '../../components/Navbar'
 import SeatPicker from './SeatPicker'
+import { ReviewAndInvite } from './success/Receipt'
 import styles from './draw.module.css'
 
 const heading = Roboto_Serif({ subsets: ['latin'], weight: '400' })
@@ -77,6 +78,9 @@ export default function ChristmasDraw() {
               </ol>
               <Link href="/christmas/draw/terms" className={styles.terms}>Draw terms and conditions</Link>
             </section>
+            <div className="mt-10">
+              <ReviewAndInvite />
+            </div>
           </SeatPicker>
         </div>
       </main>
