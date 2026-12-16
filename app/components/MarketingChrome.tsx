@@ -12,5 +12,6 @@ export default function MarketingChrome() {
   const crm = pathname === '/crm' || pathname.startsWith('/crm/')
   useEffect(() => { if (crm) disableAnalytics() }, [crm])
   if (crm) return null
-  return <>{pathname !== '/admin' && pathname !== '/christmas/draw' && <FloatingContactBar />}<CookieConsent /><Analytics /></>
+  return <>{pathname !== '/thaya-admin0321' && pathname !== '/christmas/draw' && <FloatingContactBar />}<CookieConsent /><Analytics /></>
 }
+
