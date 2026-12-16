@@ -1,10 +1,10 @@
 import Navbar from '../components/Navbar'
-import Dashboard from './Dashboard'
+import Dashboard from '../admin/Dashboard'
 
 export const metadata = {
   title: 'Christmas Coach Draw | Campaign dashboard',
   robots: { index: false, follow: false },
-  alternates: { canonical: '/admin' },
+  alternates: { canonical: '/thaya-admin0321' },
 }
 
 export default function Admin() {
@@ -20,3 +20,4 @@ export default function Admin() {
     </>
   )
 }
+
