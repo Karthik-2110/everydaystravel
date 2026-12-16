@@ -79,6 +79,11 @@ export default function Dashboard() {
           <p className={'mt-3 ' + muted}>Entries close 31 December at 11:59 pm UK time</p>
         </div>
         <div className="flex flex-wrap gap-2">
+          {process.env.NODE_ENV === 'development' && (
+            <button className={action} onClick={openLive}>
+              Open live report
+            </button>
+          )}
           <button className={action} disabled={busy} onClick={refresh}>
             <RefreshCw size={16} className={busy ? 'animate-spin' : ''} />
             Refresh
@@ -165,7 +170,7 @@ function Summary({ r, at }: { r: Report; at: number }) {
         ))}
       </div>
       <div className="grid gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-        <section className={card + " flex flex-col @container"}>
+        <section className={card + ' flex flex-col @container'}>
           <h2 className="text-xl font-semibold">Participation</h2>
           <div className="relative my-5 grid flex-1 items-center gap-5 @min-[360px]:grid-cols-[minmax(0,1.25fr)_minmax(150px,1fr)]">
             <div className="relative mx-auto grid aspect-square w-full max-w-[296px] place-items-center [container-type:inline-size]">
@@ -199,7 +204,9 @@ function Summary({ r, at }: { r: Report; at: number }) {
                 })}
               </svg>
               <div className="text-center">
-                <strong className="block text-[16cqw] leading-tight tracking-tight text-[#efc47f]">{s.rate}%</strong>
+                <strong className="block text-[16cqw] leading-tight tracking-tight text-[#efc47f]">
+                  {s.rate}%
+                </strong>
                 <span className="text-[clamp(12px,6cqw,16px)] text-white/70">Confirmed</span>
               </div>
             </div>
@@ -354,4 +361,25 @@ function Summary({ r, at }: { r: Report; at: number }) {
       <ClientTable {...data} pending={r.pending} />
     </>
   )
+}
+
+async function openLive() {
+  try {
+    const result = await fetch('/api/admin/access', { method: 'POST' })
+    if (!result.ok) throw Error()
+    const { ticket } = await result.json()
+    const form = document.createElement('form')
+    form.method = 'POST'
+    form.action = 'https://everydaystravel.co.uk/api/admin/access'
+    const input = document.createElement('input')
+    input.type = 'hidden'
+    input.name = 'ticket'
+    input.value = ticket
+    form.append(input)
+    document.body.append(form)
+    form.submit()
+    form.remove()
+  } catch {
+    window.alert('Open the dashboard on localhost to access the live client report.')
+  }
 }

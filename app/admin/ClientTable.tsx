@@ -31,7 +31,7 @@ export function useClientRows(at: number) {
         if (!response.ok)
           throw Error(
             response.status === 403
-              ? 'CRM admin access required to see individual clients.'
+              ? 'Client details are private. On localhost, select “Open live report” to enable this browser for 8 hours.'
               : 'Unable to load clients. Try Refresh.',
           )
         const data = clients.parse(await response.json())
