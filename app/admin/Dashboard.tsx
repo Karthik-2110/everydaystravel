@@ -79,11 +79,6 @@ export default function Dashboard() {
           <p className={'mt-3 ' + muted}>Entries close 31 December at 11:59 pm UK time</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          {process.env.NODE_ENV === 'development' && (
-            <button className={action} onClick={openLive}>
-              Open live report
-            </button>
-          )}
           <button className={action} disabled={busy} onClick={refresh}>
             <RefreshCw size={16} className={busy ? 'animate-spin' : ''} />
             Refresh
@@ -361,25 +356,4 @@ function Summary({ r, at }: { r: Report; at: number }) {
       <ClientTable {...data} pending={r.pending} />
     </>
   )
-}
-
-async function openLive() {
-  try {
-    const result = await fetch('/api/admin/access', { method: 'POST' })
-    if (!result.ok) throw Error()
-    const { ticket } = await result.json()
-    const form = document.createElement('form')
-    form.method = 'POST'
-    form.action = 'https://everydaystravel.co.uk/api/admin/access'
-    const input = document.createElement('input')
-    input.type = 'hidden'
-    input.name = 'ticket'
-    input.value = ticket
-    form.append(input)
-    document.body.append(form)
-    form.submit()
-    form.remove()
-  } catch {
-    window.alert('Open the dashboard on localhost to access the live client report.')
-  }
 }

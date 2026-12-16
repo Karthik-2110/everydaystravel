@@ -28,12 +28,7 @@ export function useClientRows(at: number) {
     async function load() {
       try {
         const response = await fetch('/api/admin/clients', { cache: 'no-store', signal: controller.signal })
-        if (!response.ok)
-          throw Error(
-            response.status === 403
-              ? 'Client details are private. On localhost, select “Open live report” to enable this browser for 8 hours.'
-              : 'Unable to load clients. Try Refresh.',
-          )
+        if (!response.ok) throw Error('Unable to load clients. Try Refresh.')
         const data = clients.parse(await response.json())
         if (!controller.signal.aborted) {
           setRows(data)
