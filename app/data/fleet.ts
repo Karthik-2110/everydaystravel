@@ -86,12 +86,17 @@ const COACH_55_IMAGES = photos('55-seater-neoplan-tourliner', [
 
 // ── Data ──────────────────────────────────────────────────────────────────────
 
+const HURACAN_IMAGES = photos('lamborghini-huracan', [
+  'huracan-3.webp', 'huracan-2.webp', 'huracan-1.webp', 'huracan-4.webp', 'huracan-5.webp', 'huracan-6.webp',
+])
+
 export const CHAUFFEUR_CARS: Vehicle[] = [
   {
     slug:        'lamborghini-huracan',
     name:        'Lamborghini Huracán 2-Seater Supercar',
     badge:       'Supercar',
-    image:       VEHICLE_PLACEHOLDER,
+    image:       HURACAN_IMAGES[0],
+    images:      HURACAN_IMAGES,
     seats:       '1–2 Passengers',
     luggage:     'Soft bags only',
     description: 'Make your wedding entrance in a chauffeur-driven Lamborghini. The Huracán’s low silhouette and distinctive V10 sound give guests something to turn towards before the photographs even begin.',

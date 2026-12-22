@@ -190,7 +190,13 @@ export default function VehicleDetail({
           <div className="flex flex-col">
 
             {/* 1. Interactive gallery */}
-            <VehicleImageGallery images={uploadedGallery(vehicle.slug) ?? galleryImages} fallbackPhoto={vehicle.image} videos={vehicle.videos} vehicleName={vehicle.name} />
+            <VehicleImageGallery
+              images={uploadedGallery(vehicle.slug) ?? galleryImages}
+              fallbackPhoto={vehicle.image}
+              fallbackPhotos={vehicle.images}
+              videos={vehicle.videos}
+              vehicleName={vehicle.name}
+            />
 
             {/* 2. Title, with the rating closing the row.
                    The rating used to sit under the title in a row of chips,

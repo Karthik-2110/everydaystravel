@@ -19,6 +19,7 @@ import { useAutomaticVideo } from '@/hooks/use-automatic-video'
 
 interface Props {
   fallbackPhoto?: string
+  fallbackPhotos?: string[]
   images:      string[]
   videos?:     VehicleVideo[]
   vehicleName: string
@@ -31,10 +32,10 @@ const GALLERY_BACKGROUND = '#2D1D06'
 // carries its poster frame, which stands in for it everywhere a photo would
 // appear: the thumbnail, and the main pane before the first frame decodes.
 type Slide =
-  | { kind: 'image'; src: string; n: number }
+  | { kind: 'image'; src: string; fallback?: string; n: number }
   | { kind: 'video'; src: string; poster: string; n: number }
 
-export default function VehicleImageGallery({ images, videos, vehicleName, fallbackPhoto }: Props) {
+export default function VehicleImageGallery({ images, videos, vehicleName, fallbackPhoto, fallbackPhotos }: Props) {
   const [selected, setSelected] = useState(0)
 
   /**
@@ -54,7 +55,7 @@ export default function VehicleImageGallery({ images, videos, vehicleName, fallb
   const clips = videos ?? []
   const slides: Slide[] = [
     ...clips.map((v, i): Slide => ({ kind: 'video', ...v, n: i + 1 })),
-    ...images.map((src, i): Slide => ({ kind: 'image', src, n: i + 1 })),
+    ...images.map((src, i): Slide => ({ kind: 'image', src, fallback: fallbackPhotos?.[i] ?? fallbackPhoto, n: i + 1 })),
   ]
 
   const current = slides[selected] ?? slides[0]
@@ -113,7 +114,7 @@ export default function VehicleImageGallery({ images, videos, vehicleName, fallb
                 className="pointer-events-none absolute inset-0 h-full w-full object-cover"
               />
             ) : (
-              <GalleryPhoto fallbackPhoto={fallbackPhoto}
+              <GalleryPhoto fallbackPhoto={current.kind === 'image' ? current.fallback : fallbackPhoto}
                 src={current.kind === 'video' ? current.poster : current.src}
                 alt={vehicleName}
                 fill
@@ -171,7 +172,7 @@ export default function VehicleImageGallery({ images, videos, vehicleName, fallb
             ].join(' ')}
             style={{ aspectRatio: '3/2' }}
           >
-            <GalleryPhoto fallbackPhoto={fallbackPhoto}
+            <GalleryPhoto fallbackPhoto={slide.kind === 'image' ? slide.fallback : fallbackPhoto}
               src={slide.kind === 'video' ? slide.poster : slide.src}
               alt={slide.kind === 'video' ? `${vehicleName} video ${slide.n}` : `${vehicleName} view ${slide.n}`}
               fill

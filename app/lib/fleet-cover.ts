@@ -3,6 +3,7 @@ import { fleetMediaUrl, VEHICLE_PLACEHOLDER } from '../lib/fleet-media'
 import { IMAGEKIT_ENDPOINT, uploadedGallery, imagekitLoader } from '../lib/imagekit-gallery'
 
 const frontPhotos: Record<string, string> = {
+  'lamborghini-huracan': fleetMediaUrl('lamborghini-huracan/huracan-3.webp'),
   '7-seater-mpv-v-class': fleetMediaUrl('7-seater-mpv-v-class/IMG_8976.JPG'),
   '16-seater-vip-sprinter': fleetMediaUrl('16-seater-minibus/IMG_8231.JPG'),
   '35-seater-turas-midi': fleetMediaUrl('35-seater-turas-midi/IMG_9654.JPG'),
