@@ -1,7 +1,8 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useAutomaticVideo } from '@/hooks/use-automatic-video'
+import coachPoster from '../lib/coach-poster.json'
 import { imagekitLoader } from '../lib/imagekit-gallery'
 
 export default function ResponsiveHeroMedia({ photos, poster, video }: {
@@ -10,16 +11,40 @@ export default function ResponsiveHeroMedia({ photos, poster, video }: {
   video?: string
 }) {
   const container = useRef<HTMLDivElement>(null)
-  const allowed = useAutomaticVideo(container, Boolean(video))
-  const [playing, setPlaying] = useState(false)
+  const player = useRef<HTMLVideoElement>(null)
+  const [phase, setPhase] = useState<'intro' | 'ended' | 'photos'>('intro')
   const [current, setCurrent] = useState<string>()
-  const resetOnUnmount = useCallback((element: HTMLVideoElement | null) => {
-    if (!element) setPlaying(false)
-  }, [])
-  const showingVideo = allowed && playing
+  const allowed = useAutomaticVideo(container, Boolean(video) && phase !== 'photos', 'hero')
+  const showPhotos = phase !== 'intro' || allowed === false
+  const tryVideo = allowed && phase === 'intro'
 
   useEffect(() => {
-    if (showingVideo) return
+    const clip = player.current
+    if (!tryVideo || !clip) return
+    let active = true
+    let timeout: number | undefined
+    const fallback = () => { if (active) setPhase('photos') }
+    const waiting = () => { timeout ??= window.setTimeout(fallback, 4000) }
+    const playing = () => {
+      window.clearTimeout(timeout)
+      timeout = undefined
+    }
+
+    // Keep the last frame during brief pauses. Each new stall gets its own deadline.
+    clip.addEventListener('waiting', waiting)
+    clip.addEventListener('playing', playing)
+    waiting()
+    clip.play().then(playing, fallback)
+    return () => {
+      active = false
+      window.clearTimeout(timeout)
+      clip.removeEventListener('waiting', waiting)
+      clip.removeEventListener('playing', playing)
+    }
+  }, [tryVideo, video])
+
+  useEffect(() => {
+    if (!showPhotos) return
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
     let timer: number
     let generation = 0
@@ -56,23 +81,29 @@ export default function ResponsiveHeroMedia({ photos, poster, video }: {
       reduced.removeEventListener('change', sync)
       document.removeEventListener('visibilitychange', sync)
     }
-  }, [photos, showingVideo])
+  }, [photos, showPhotos])
 
   return (
-    <div ref={container} className="absolute inset-0">
-      <picture>
-        {!current && <source media="(min-width: 768px)" srcSet={imagekitLoader({ src: poster, width: 1600 })} />}
-        <img src={current ?? photos[0]} alt="" fetchPriority="high" className="absolute inset-0 h-full w-full object-cover object-center" />
-      </picture>
+    <div ref={container} className="absolute inset-0 bg-cover bg-center"
+      style={{ backgroundImage: `url(${coachPoster.placeholder})` }}>
+      <noscript>
+        <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url(${photos[0]})` }} />
+      </noscript>
       {allowed && video && <video
-        ref={resetOnUnmount}
-        src={video} autoPlay muted playsInline loop
+        ref={player}
+        src={video} autoPlay muted playsInline preload="auto"
         aria-hidden="true"
-        onPlaying={() => setPlaying(true)}
-        onWaiting={() => setPlaying(false)}
-        onError={() => setPlaying(false)}
-        className={`absolute inset-0 h-full w-full object-cover transition-opacity ${showingVideo ? 'opacity-100' : 'opacity-0'}`}
+        onEnded={() => setPhase('ended')}
+        onError={() => setPhase('photos')}
+        className="absolute inset-0 h-full w-full object-cover"
       />}
+      {showPhotos && <picture>
+        {!current && <source media="(min-width: 768px)" srcSet={imagekitLoader({ src: poster, width: 1600 })} />}
+        <img src={current ?? photos[0]} alt="" fetchPriority="high"
+          onLoad={() => { if (phase === 'ended') setPhase('photos') }}
+          onError={() => setCurrent(coachPoster[1200])}
+          className="absolute inset-0 h-full w-full object-cover object-center" />
+      </picture>}
     </div>
   )
 }

@@ -8,12 +8,17 @@ interface MediaConnection extends EventTarget {
   downlink?: number
 }
 
-/** Only spend bandwidth on automatic playback after the page loads, in view. */
-export function useAutomaticVideo(container: RefObject<HTMLElement | null>, enabled: boolean) {
-  const [allowed, setAllowed] = useState(false)
+/** The homepage can start as soon as it is visible. Other clips wait for page load. */
+export function useAutomaticVideo(
+  container: RefObject<HTMLElement | null>,
+  enabled: boolean,
+  mode: 'hero' | 'deferred' = 'deferred',
+) {
+  // A pending visibility check is distinct from a decision to skip playback.
+  const [allowed, setAllowed] = useState<boolean | null>(null)
 
   useEffect(() => {
-    if (!enabled || !container.current || !('IntersectionObserver' in window)) return
+    if (!enabled || !container.current) return
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
     const data = window.matchMedia('(prefers-reduced-data: reduce)')
     const connection = (navigator as Navigator & { connection?: MediaConnection }).connection
@@ -21,28 +26,32 @@ export function useAutomaticVideo(container: RefObject<HTMLElement | null>, enab
     const update = () => {
       const slow = ['slow-2g', '2g', '3g'].includes(connection?.effectiveType ?? '') ||
         (connection?.downlink !== undefined && connection.downlink < 1.5)
-      setAllowed(inView && document.readyState === 'complete' && !document.hidden &&
-        !motion.matches && !data.matches && !connection?.saveData && !slow)
+      // The hero has its own buffering timeout. A fluctuating speed estimate
+      // should not interrupt a clip that is already playing smoothly.
+      const ready = mode === 'hero' || (document.readyState === 'complete' && !slow)
+      setAllowed(inView && ready && !document.hidden &&
+        !motion.matches && !data.matches && !connection?.saveData)
     }
-    const observer = new IntersectionObserver(([entry]) => {
+    const observer = 'IntersectionObserver' in window ? new IntersectionObserver(([entry]) => {
       inView = entry.isIntersecting
       update()
-    })
-    observer.observe(container.current)
-    window.addEventListener('load', update)
+    }) : null
+    if (observer) observer.observe(container.current)
+    else update()
+    if (mode === 'deferred') window.addEventListener('load', update)
     document.addEventListener('visibilitychange', update)
     motion.addEventListener('change', update)
     data.addEventListener('change', update)
     connection?.addEventListener?.('change', update)
     return () => {
-      observer.disconnect()
+      observer?.disconnect()
       window.removeEventListener('load', update)
       document.removeEventListener('visibilitychange', update)
       motion.removeEventListener('change', update)
       data.removeEventListener('change', update)
       connection?.removeEventListener?.('change', update)
     }
-  }, [container, enabled])
+  }, [container, enabled, mode])
 
   return enabled && allowed
 }
