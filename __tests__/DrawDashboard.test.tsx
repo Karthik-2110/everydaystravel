@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import Dashboard from '@/app/admin/Dashboard'
 import { reportSchema, summarise } from '@/app/admin/report'
 
@@ -159,7 +159,7 @@ it('shows participation names from all pages and dismisses on Escape', async () 
   expect(screen.queryByRole('dialog')).toBeNull()
 })
 
-it('shows only the confirmed seats in the selected coach', async () => {
+it('shows only seats in the selected coach, keeping the global numbering', async () => {
   mockDialog()
   const client = {
     ref: 'X',
@@ -175,7 +175,16 @@ it('shows only the confirmed seats in the selected coach', async () => {
     'fetch',
     vi
       .fn()
-      .mockResolvedValueOnce(Response.json(stats))
+      .mockResolvedValueOnce(
+        Response.json({
+          ...stats,
+          confirmed_seats: 3,
+          coaches: [
+            { coach: 1, booked: 2, held: 0 },
+            { coach: 2, booked: 1, held: 0 },
+          ],
+        }),
+      )
       .mockResolvedValueOnce(Response.json([client])),
   )
   render(<Dashboard />)
@@ -187,4 +196,63 @@ it('shows only the confirmed seats in the selected coach', async () => {
   expect(screen.queryByRole('dialog')).toBeNull()
   fireEvent.click(screen.getByText('Coach 2'))
   expect(screen.getByRole('dialog')).toHaveTextContent('Seat 51')
+})
+
+const seatNumbers = Array.from({ length: 50 }, (_, i) => i + 1)
+const other = [22, 27, 40]
+const booked = seatNumbers.filter((n) => !other.includes(n))
+
+async function openFirstCoach(seats: number[], coach: object) {
+  mockDialog()
+  const report = { ...stats, confirmed_seats: seats.length, coaches: [{ coach: 1, ...coach }] }
+  const rows = seats.map((n) => ({
+    ref: 'C' + n,
+    name: 'Guest ' + n,
+    seats: [n],
+    allocated: 1,
+    active: true,
+    held: 0,
+    last: null,
+    actions: {},
+  }))
+  vi.stubGlobal(
+    'fetch',
+    vi.fn().mockResolvedValueOnce(Response.json(report)).mockResolvedValueOnce(Response.json(rows)),
+  )
+  render(<Dashboard />)
+  await screen.findByText('Guest ' + seats[0])
+  fireEvent.click(screen.getByText('Coach 1'))
+  return screen.getByRole('dialog')
+}
+
+it('accounts for all 50 seats on a full coach even with the original counts-only report', async () => {
+  const dialog = await openFirstCoach(booked, { booked: 50, held: 0 })
+  expect(dialog).toHaveTextContent('47 client seats')
+  expect(dialog).toHaveTextContent('Other reservationsSeats 22, 27, 40')
+  expect(dialog).toHaveTextContent('0 free')
+  const shown = within(dialog)
+    .getAllByText(/^Seats? \d/)
+    .flatMap((row) => row.textContent!.match(/\d+/g)!.map(Number))
+  expect(shown.sort((a, b) => a - b)).toEqual(seatNumbers)
+})
+
+it('separates other reservations, live holds and free seats on a mixed coach', async () => {
+  const dialog = await openFirstCoach(booked, { booked: 48, held: 1, other_seats: [27], held_seats: [22] })
+  expect(dialog).toHaveTextContent('Other reservationsSeat 27')
+  expect(dialog).toHaveTextContent('Temporarily heldSeat 22')
+  expect(dialog).toHaveTextContent('Free seatsSeat 40')
+})
+
+it('does not guess which remaining seats are free on an older mixed report', async () => {
+  const dialog = await openFirstCoach(booked, { booked: 49, held: 0 })
+  expect(dialog).toHaveTextContent('2 other reservations')
+  expect(dialog).toHaveTextContent('1 free')
+  expect(dialog).toHaveTextContent('Remaining seatsSeats 22, 27, 40')
+  expect(dialog).not.toHaveTextContent('Other reservationsSeats')
+})
+
+it('flags conflicting snapshots instead of listing a seat twice', async () => {
+  const dialog = await openFirstCoach(booked, { booked: 48, held: 0, other_seats: [1], held_seats: [] })
+  expect(within(dialog).getByRole('alert')).toHaveTextContent(/refresh/i)
+  expect(dialog).not.toHaveTextContent('Other reservationsSeat 1')
 })

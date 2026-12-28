@@ -21,8 +21,7 @@ const time = new Intl.DateTimeFormat('en-GB', {
   timeZone: 'Europe/London',
 })
 export function useClientRows(at: number) {
-  const [rows, setRows] = useState<Client[]>()
-  const [error, setError] = useState('')
+  const [result, setResult] = useState<{ at: number; rows?: Client[]; error: string }>()
   useEffect(() => {
     const controller = new AbortController()
     async function load() {
@@ -31,22 +30,20 @@ export function useClientRows(at: number) {
         if (!response.ok) throw Error('Unable to load clients. Try Refresh.')
         const data = clients.parse(await response.json())
         if (!controller.signal.aborted) {
-          setRows(data)
-          setError('')
+          setResult({ at, rows: data, error: '' })
         }
       } catch (e) {
         if (!controller.signal.aborted) {
-          setRows(undefined)
-          setError(
-            e instanceof Error && e.name === 'Error' ? e.message : 'Unable to load clients. Try Refresh.',
-          )
+          const error =
+            e instanceof Error && e.name === 'Error' ? e.message : 'Unable to load clients. Try Refresh.'
+          setResult({ at, error })
         }
       }
     }
     void load()
     return () => controller.abort()
   }, [at])
-  return { rows, error }
+  return { rows: result?.rows, error: result?.error ?? '', current: result?.at === at }
 }
 
 export default function ClientTable({

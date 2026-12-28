@@ -5,7 +5,7 @@ import { RefreshCw, Download, ArrowUpRight, X } from 'lucide-react'
 import Link from 'next/link'
 import ClientTable, { useClientRows } from './ClientTable'
 import { stage } from './clients'
-import { loadReport, summarise, type Report } from './report'
+import { coachBreakdown, loadReport, summarise, type Report } from './report'
 
 const card = 'rounded-3xl border border-white/10 bg-[#131828] p-5 sm:p-6'
 const muted = 'text-sm text-white/65'
@@ -114,6 +114,14 @@ export default function Dashboard() {
   )
 }
 
+function SeatNumbers({ seats }: { seats: number[] }) {
+  return (
+    <span className="block text-xs text-white/75">
+      {seats.length === 1 ? 'Seat' : 'Seats'} {seats.join(', ')}
+    </span>
+  )
+}
+
 function Summary({ r, at }: { r: Report; at: number }) {
   const data = useClientRows(at)
   const [active, setActive] = useState('')
@@ -125,7 +133,8 @@ function Summary({ r, at }: { r: Report; at: number }) {
     if (active && !dialog.current?.open) dialog.current?.showModal()
   }, [active])
   const coachNumber = active?.startsWith('Coach ') ? Number(active.slice(6)) : 0
-  const members = data.rows
+  const coach = r.coaches.find((c) => c.coach === coachNumber)
+  const members = (data.current ? data.rows : undefined)
     ?.flatMap((c) => {
       const seats = c.seats.filter((n) => Math.ceil(n / 50) === coachNumber)
       const matches = coachNumber
@@ -134,6 +143,11 @@ function Summary({ r, at }: { r: Report; at: number }) {
       return matches ? [{ ...c, seats }] : []
     })
     .sort((a, b) => (a.name || a.ref).localeCompare(b.name || b.ref))
+  const clientSeats = members?.flatMap((m) => m.seats) ?? []
+  const breakdown =
+    coach && members && data.rows?.reduce((sum, c) => sum + c.seats.length, 0) === r.confirmed_seats
+      ? coachBreakdown(coach, clientSeats)
+      : null
   const s = summarise(r)
   const stages = [
     ['Confirmed', r.confirmed, gold],
@@ -242,7 +256,7 @@ function Summary({ r, at }: { r: Report; at: number }) {
                   <header className="flex items-center justify-between gap-3">
                     <h3 id="chart-title" className="text-xl font-semibold text-[#efc47f]">
                       {active}
-                      {coachNumber ? ' · Confirmed seats' : ''}
+                      {coachNumber ? ' · Seat details' : ''}
                     </h3>
                     <button
                       type="button"
@@ -253,35 +267,51 @@ function Summary({ r, at }: { r: Report; at: number }) {
                       <X size={18} />
                     </button>
                   </header>
-                  {members && (
-                    <p className="mb-3 text-sm text-white/65">
-                      {members.length} {members.length === 1 ? 'client' : 'clients'}
+                  {coach && breakdown && members ? (
+                    <p className="mt-1 mb-3 text-sm text-white/65">
+                      {members.length} {members.length === 1 ? 'client' : 'clients'} · {clientSeats.length}{' '}
+                      {clientSeats.length === 1 ? 'client seat' : 'client seats'} · {breakdown.other}{' '}
+                      {breakdown.other === 1 ? 'other reservation' : 'other reservations'} · {coach.held} held
+                      · {breakdown.free} free
                     </p>
+                  ) : (
+                    !coachNumber &&
+                    members && (
+                      <p className="mb-3 text-sm text-white/65">
+                        {members.length} {members.length === 1 ? 'client' : 'clients'}
+                      </p>
+                    )
                   )}
-                  {members?.length ? (
+                  {coachNumber > 0 && members && !breakdown ? (
+                    <p role="alert" className="mt-2 text-white/75">
+                      Seat totals and client details don’t match. Please refresh the dashboard.
+                    </p>
+                  ) : members && (members.length > 0 || breakdown) ? (
                     <ul
                       tabIndex={0}
                       className="mt-2 max-h-[55dvh] divide-y divide-white/10 overflow-y-auto overscroll-contain"
                     >
+                      {breakdown?.groups.map(({ label, seats }) => (
+                        <li key={label} className="py-3 text-[#efc47f]">
+                          {label}
+                          <SeatNumbers seats={seats} />
+                          {label === 'Remaining seats' && (
+                            <span className="block text-xs text-white/65">
+                              This report only gives totals by status for these seats.
+                            </span>
+                          )}
+                        </li>
+                      ))}
                       {members.map((c) => (
                         <li key={c.ref} className="py-3">
                           {c.name || c.ref}
-                          {coachNumber > 0 && (
-                            <span className="block text-xs text-white/75">
-                              {c.seats.length === 1 ? 'Seat' : 'Seats'} {c.seats.join(', ')}
-                            </span>
-                          )}
+                          {coachNumber > 0 && <SeatNumbers seats={c.seats} />}
                         </li>
                       ))}
                     </ul>
                   ) : (
                     <p className="mt-1 text-white/70">
-                      {data.error ||
-                        (members
-                          ? coachNumber
-                            ? 'No confirmed client seats'
-                            : 'No clients in this group'
-                          : 'Loading clients…')}
+                      {data.error || (members ? 'No clients in this group' : 'Loading clients…')}
                     </p>
                   )}
                 </div>
