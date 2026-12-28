@@ -256,3 +256,108 @@ it('flags conflicting snapshots instead of listing a seat twice', async () => {
   expect(within(dialog).getByRole('alert')).toHaveTextContent(/refresh/i)
   expect(dialog).not.toHaveTextContent('Other reservationsSeat 1')
 })
+
+const mapStats = {
+  ...stats,
+  confirmed_seats: 4,
+  coaches: [
+    { coach: 1, booked: 3, held: 1, other_seats: [3], held_seats: [4] },
+    { coach: 2, booked: 1, held: 0 },
+    { coach: 3, booked: 1, held: 0 },
+  ],
+}
+const mapClient = {
+  ref: 'C1',
+  name: 'First',
+  active: true,
+  allocated: 2,
+  seats: [1, 150],
+  held: 0,
+  last: '2026-12-14T17:44:00Z',
+  actions: {},
+}
+const mapRows = [
+  { ...mapClient, ref: 'C2', seats: [50, 51] },
+  { ...mapClient, ref: 'C3', name: null, seats: [] },
+  mapClient,
+]
+
+async function renderMap() {
+  const fetchMock = vi
+    .fn()
+    .mockResolvedValueOnce(Response.json(mapStats))
+    .mockResolvedValueOnce(Response.json(mapRows))
+  vi.stubGlobal('fetch', fetchMock)
+  render(<Dashboard />)
+  const map = within(await screen.findByRole('region', { name: 'Coach seat map' }))
+  await map.findByRole('option', { name: 'First · C1' })
+  return { map, fetchMock, filter: map.getByRole('combobox', { name: 'Filter coaches by client' }) }
+}
+
+it('shows each open seat once, and gives the correct details by hover, keyboard and tap', async () => {
+  const { map, fetchMock } = await renderMap()
+  expect(map.getAllByRole('group')).toHaveLength(3)
+  const seats = map.getAllByRole('button')
+  expect(seats.map((b) => Number(b.textContent))).toEqual(Array.from({ length: 150 }, (_, i) => i + 1))
+  fireEvent.mouseEnter(seats[0])
+  const tip = map.getByRole('tooltip')
+  expect(tip).toHaveTextContent('First')
+  expect(tip).toHaveTextContent('Client ID C1')
+  expect(tip).toHaveTextContent('1 on this coach · 2 of 2 confirmed')
+  expect(tip).toHaveTextContent('Last active 14 Dec, 17:44 UK')
+  fireEvent.mouseLeave(seats[0])
+  expect(map.queryByRole('tooltip')).toBeNull()
+  fireEvent.click(seats[1])
+  expect(map.getByRole('tooltip')).toHaveTextContent('Seat 2 · Free')
+  expect(map.getByRole('tooltip')).not.toHaveTextContent('Client ID')
+  fireEvent.pointerDown(document.body)
+  expect(map.queryByRole('tooltip')).toBeNull()
+  fireEvent.focus(seats[2])
+  expect(map.getByRole('tooltip')).toHaveTextContent('Seat 3 · Other reservation')
+  fireEvent.keyDown(seats[2], { key: 'ArrowRight' })
+  expect(seats[3]).toHaveFocus()
+  expect(map.getByRole('tooltip')).toHaveTextContent('Seat 4 · Temporarily held')
+  fireEvent.keyDown(seats[3], { key: 'Escape' })
+  expect(map.queryByRole('tooltip')).toBeNull()
+  expect(fetchMock).toHaveBeenCalledTimes(2)
+})
+
+it('filters by client reference across coaches, handles no seats and resets to all clients', async () => {
+  const { map, filter } = await renderMap()
+  expect(map.getAllByRole('option').map((o) => o.textContent)).toEqual([
+    'All clients (3)',
+    'Name unavailable · C3',
+    'First · C1',
+    'First · C2',
+  ])
+  fireEvent.change(filter, { target: { value: 'C1' } })
+  expect(map.getAllByRole('group')).toHaveLength(2)
+  expect(map.queryByRole('group', { name: /Coach 2 / })).toBeNull()
+  expect(map.getAllByRole('button', { name: /Selected client/ }).map((b) => b.textContent)).toEqual([
+    '1',
+    '150',
+  ])
+  expect(map.getByText('50')).toHaveAttribute('data-status', 'booked')
+  fireEvent.change(filter, { target: { value: 'C3' } })
+  expect(map.getByText(/C3 has no confirmed seats/)).toBeVisible()
+  expect(map.queryByRole('group')).toBeNull()
+  fireEvent.click(map.getByRole('button', { name: 'Show all' }))
+  expect(map.getAllByRole('group')).toHaveLength(3)
+})
+
+it('keeps the client filter on refresh and never attributes duplicate reservations to a client', async () => {
+  const { map, filter, fetchMock } = await renderMap()
+  fireEvent.change(filter, { target: { value: 'C1' } })
+  fetchMock
+    .mockResolvedValueOnce(Response.json(mapStats))
+    .mockResolvedValueOnce(Response.json([mapRows[0], mapRows[1], { ...mapClient, seats: [2, 150] }]))
+  fireEvent.click(screen.getByRole('button', { name: 'Refresh' }))
+  expect(await map.findByRole('button', { name: 'Seat 2, Confirmed, First, Selected client' })).toBeVisible()
+  expect(filter).toHaveValue('C1')
+  fetchMock
+    .mockResolvedValueOnce(Response.json(mapStats))
+    .mockResolvedValueOnce(Response.json([mapRows[0], mapRows[1], { ...mapClient, seats: [50, 150] }]))
+  fireEvent.click(screen.getByRole('button', { name: 'Refresh' }))
+  expect(await map.findByText(/don’t match/)).toBeVisible()
+  expect(map.queryByRole('group')).toBeNull()
+})

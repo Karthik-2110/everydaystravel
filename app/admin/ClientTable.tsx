@@ -1,6 +1,7 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
-import { clients, nextStep, sharing, stage, type Client } from './clients'
+import { clients, lastActiveTime, nextStep, sharing, stage, type Client } from './clients'
+import type { Report } from './report'
 
 const pageSize = 20
 const columns: Record<string, (c: Client) => string | number> = {
@@ -13,15 +14,8 @@ const columns: Record<string, (c: Client) => string | number> = {
   Sharing: sharing,
 }
 const control = 'rounded-xl border border-white/15 bg-[#0c0f1c] px-3 py-2 text-sm focus:border-[#ebba6f]'
-const time = new Intl.DateTimeFormat('en-GB', {
-  day: 'numeric',
-  month: 'short',
-  hour: '2-digit',
-  minute: '2-digit',
-  timeZone: 'Europe/London',
-})
-export function useClientRows(at: number) {
-  const [result, setResult] = useState<{ at: number; rows?: Client[]; error: string }>()
+export function useClientRows(report: Report) {
+  const [result, setResult] = useState<{ report: Report; rows?: Client[]; error: string }>()
   useEffect(() => {
     const controller = new AbortController()
     async function load() {
@@ -30,20 +24,25 @@ export function useClientRows(at: number) {
         if (!response.ok) throw Error('Unable to load clients. Try Refresh.')
         const data = clients.parse(await response.json())
         if (!controller.signal.aborted) {
-          setResult({ at, rows: data, error: '' })
+          setResult({ report, rows: data, error: '' })
         }
       } catch (e) {
         if (!controller.signal.aborted) {
           const error =
             e instanceof Error && e.name === 'Error' ? e.message : 'Unable to load clients. Try Refresh.'
-          setResult({ at, error })
+          setResult({ report, error })
         }
       }
     }
     void load()
     return () => controller.abort()
-  }, [at])
-  return { rows: result?.rows, error: result?.error ?? '', current: result?.at === at }
+  }, [report])
+  return {
+    rows: result?.rows,
+    error: result?.error ?? '',
+    report: result?.report,
+    current: result?.report === report,
+  }
 }
 
 export default function ClientTable({
@@ -207,7 +206,7 @@ export default function ClientTable({
                       )}
                     </td>
                     <td className="whitespace-nowrap text-white/65">
-                      {c.last ? time.format(new Date(c.last)) : '—'}
+                      {c.last ? lastActiveTime.format(new Date(c.last)) : '—'}
                     </td>
                     <td className="text-center">{c.actions.review ? 'Clicked' : '—'}</td>
                     <td>{sharing(c)}</td>

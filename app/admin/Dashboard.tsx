@@ -1,9 +1,10 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { RefreshCw, Download, ArrowUpRight, X } from 'lucide-react'
+import { Armchair, RefreshCw, Download, ArrowUpRight, X } from 'lucide-react'
 import Link from 'next/link'
 import ClientTable, { useClientRows } from './ClientTable'
+import CoachMap from './CoachMap'
 import { stage } from './clients'
 import { coachBreakdown, loadReport, summarise, type Report } from './report'
 
@@ -79,6 +80,12 @@ export default function Dashboard() {
           <p className={'mt-3 ' + muted}>Entries close 31 December at 11:59 pm UK time</p>
         </div>
         <div className="flex flex-wrap gap-2">
+          {data && (
+            <a href="#coach-map" className={action + ' text-[#efc47f]'}>
+              <Armchair size={16} />
+              Seat map
+            </a>
+          )}
           <button className={action} disabled={busy} onClick={refresh}>
             <RefreshCw size={16} className={busy ? 'animate-spin' : ''} />
             Refresh
@@ -105,7 +112,7 @@ export default function Dashboard() {
             Updated {new Date(data.at).toLocaleString('en-GB', { timeZone: 'Europe/London' })} UK · Refreshes
             every minute
           </p>
-          <Summary r={data.report} at={data.at} />
+          <Summary r={data.report} />
         </>
       ) : (
         !failed && <p role="status">Loading draw activity…</p>
@@ -122,8 +129,8 @@ function SeatNumbers({ seats }: { seats: number[] }) {
   )
 }
 
-function Summary({ r, at }: { r: Report; at: number }) {
-  const data = useClientRows(at)
+function Summary({ r }: { r: Report }) {
+  const data = useClientRows(r)
   const [active, setActive] = useState('')
   const dialog = useRef<HTMLDialogElement>(null)
   function trigger(label: string) {
@@ -291,11 +298,11 @@ function Summary({ r, at }: { r: Report; at: number }) {
                       tabIndex={0}
                       className="mt-2 max-h-[55dvh] divide-y divide-white/10 overflow-y-auto overscroll-contain"
                     >
-                      {breakdown?.groups.map(({ label, seats }) => (
+                      {breakdown?.groups.map(({ status, label, seats }) => (
                         <li key={label} className="py-3 text-[#efc47f]">
                           {label}
                           <SeatNumbers seats={seats} />
-                          {label === 'Remaining seats' && (
+                          {status === 'unknown' && (
                             <span className="block text-xs text-white/65">
                               This report only gives totals by status for these seats.
                             </span>
@@ -383,6 +390,7 @@ function Summary({ r, at }: { r: Report; at: number }) {
           )}
         </section>
       </div>
+      <CoachMap report={data.report} rows={data.rows} error={data.error} />
       <ClientTable {...data} pending={r.pending} />
     </>
   )

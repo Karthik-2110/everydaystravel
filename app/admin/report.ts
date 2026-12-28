@@ -31,6 +31,8 @@ export const reportSchema = z.object({
 })
 export type Report = z.infer<typeof reportSchema>
 
+type SeatGroup = { status: 'other' | 'held' | 'free' | 'unknown'; label: string; seats: number[] }
+
 export function coachBreakdown(c: Report['coaches'][number], clientSeats: number[]) {
   const other = c.booked - clientSeats.length
   const free = 50 - c.booked - c.held
@@ -41,7 +43,11 @@ export function coachBreakdown(c: Report['coaches'][number], clientSeats: number
   // Older reports only give counts. A gap has a known status only if all gaps share it.
   const mixed = [other, c.held, free].filter(Boolean).length > 1
   if (!c.other_seats && !c.held_seats && mixed) {
-    return { other, free, groups: [{ label: 'Remaining seats', seats: remaining }] }
+    return {
+      other,
+      free,
+      groups: [{ status: 'unknown' as const, label: 'Remaining seats', seats: remaining }],
+    }
   }
 
   const reserved = c.other_seats ?? (other ? remaining : [])
@@ -49,12 +55,12 @@ export function coachBreakdown(c: Report['coaches'][number], clientSeats: number
   const available = remaining.filter((n) => !reserved.includes(n) && !held.includes(n))
   // Client details and availability can be read on either side of a confirmation.
   if (reserved.length !== other || held.length !== c.held || available.length !== free) return null
-  const groups = [
-    { label: 'Other reservations', seats: reserved },
-    { label: 'Temporarily held', seats: held },
-    { label: 'Free seats', seats: available },
-  ].filter((g) => g.seats.length)
-  return { other, free, groups }
+  const groups: SeatGroup[] = [
+    { status: 'other', label: 'Other reservations', seats: reserved },
+    { status: 'held', label: 'Temporarily held', seats: held },
+    { status: 'free', label: 'Free seats', seats: available },
+  ]
+  return { other, free, groups: groups.filter((g) => g.seats.length) }
 }
 
 export async function loadReport(signal: AbortSignal) {

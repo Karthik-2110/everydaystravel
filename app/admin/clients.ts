@@ -12,6 +12,14 @@ export const clients = z.array(
   }),
 )
 export type Client = z.infer<typeof clients>[number]
+export const lastActiveTime = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric',
+  month: 'short',
+  hour: '2-digit',
+  minute: '2-digit',
+  timeZone: 'Europe/London',
+})
+
 export function stage(c: Client) {
   if (c.seats.length) return 'Confirmed'
   if (!c.active) return 'Inactive'
